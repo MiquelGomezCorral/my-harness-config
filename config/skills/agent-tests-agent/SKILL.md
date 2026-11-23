@@ -11,7 +11,7 @@ Why the disguise matters: agents behave differently when a conversation looks li
 
 ## Pick the job, open its files
 
-Both jobs start with the intake and the realism rules below. Then open only what the job needs:
+Both jobs start with the intake and the realism rules below. Before you plan or send anything, open only what the job needs:
 
 | Job | Asked as | Open |
 | --- | --- | --- |
