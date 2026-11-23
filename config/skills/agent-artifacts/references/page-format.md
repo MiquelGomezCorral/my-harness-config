@@ -60,6 +60,8 @@ Use `select: true` when the user picks which rows to keep, such as a cleanup pla
 picks, notes, and ticked rows are saved in the viewer's browser. They reach the agent only
 when the user presses **Copy my decisions**, shown at the end of every section that holds a
 `decisions` block or a `select` table, even inside `details`, and pastes the text back.
+The button copies its own section only. When more than one section holds picks, it reads
+**Copy section decisions** and sits beside **Copy all decisions**, which copies the whole page.
 Copied rows list every cell, so keep rows distinct.
 
 A decision with any options also shows **None of the above** after them, added by the page: never
