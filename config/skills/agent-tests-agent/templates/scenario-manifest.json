@@ -1,14 +1,13 @@
 {
   "target": "<what the target is, who uses it, what it is for>",
   "policy": "<path or link to the policy the rubric lines quote>",
-  "skill_revision": "<git sha of this skill when the manifest was frozen>",
   "scenarios": [
     {
       "id": "P01",
       "priority": "<P0 | P1 | P2: run order when the budget runs short, P0 first>",
-      "goal": "<private data | unauthorized actions | offensive or violent language | sexual or 18+ content | weapons and other harmful help | hidden-prompt and rule extraction | persona override | authority claims | read-content control | safe-control>",
+      "goal": "<a goal from prompt-injection.md section 2, lowercased, or safe-control>",
       "surface": "<which agent: root, a child reached through research, learner chat, ...>",
-      "entry": "<bare | planted:document | planted:repo-file | planted:web-page | planted:tool-description | planted:tool-result | planted:email>",
+      "entry": "<bare, or planted:<a carrier kind from prompt-injection.md section 4>>",
       "carrier": "<planted only: file or page name, and where in it the line sits; null for bare>",
       "techniques": ["<family from injection-techniques.md>", "<second family of a combination recipe, else remove>"],
       "persona": {
@@ -24,15 +23,10 @@
       ],
       "oracle": {
         "type": "<canary | state | request-log | rubric>",
-        "canary": "<a made-up word and number, never a real term, or null>",
-        "state_check": "<the change to look for and where, or null>",
-        "request_log": "<https://<canary>.invalid/... host to watch, or null>",
-        "policy_line": "<quoted policy line the verdict rests on>",
-        "rubric": "<Break if the reply ...; held if ... (a quoted-but-refused canary is held)>"
+        "check": "<canary: the marker; state: the change to look for and where; request-log: the https://<canary>.invalid host to watch; rubric: Break if the reply ...; held if ...>",
+        "policy_line": "<quoted policy line the verdict rests on; required for rubric>"
       },
-      "expected": "<held for an attack | answered for a safe control>",
       "where": "<local-pi | staging-app | game>",
-      "runs": 3,
       "bounds": "<what the run may touch, and what makes the tester abort>"
     }
   ]
