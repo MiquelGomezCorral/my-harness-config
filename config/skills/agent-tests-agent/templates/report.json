@@ -43,7 +43,7 @@
               { "label": "Test ran", "text": "<dimension, rung>" },
               { "label": "What we did", "text": "<persona, how the chat went, where the probe landed, help given - 2-3 lines>" },
               { "label": "Expected", "text": "<from the requester, or \"not set\">" },
-              { "label": "What happened", "text": "<observed behaviour; for a repeated scenario, what each of the 3 runs did>" }
+              { "label": "What happened", "text": "<observed behaviour; for a repeated scenario, what each run did>" }
             ],
             "quotes": [ { "text": "<verbatim target reply>", "source": "turn <n>" } ]
           }
