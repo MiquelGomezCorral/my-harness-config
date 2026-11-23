@@ -72,7 +72,8 @@ html.toc-open:not(.print-layout) .bar{margin-left:calc(-1 * var(--toc-w))}}
 @media (prefers-reduced-motion:no-preference){
 .toc{transition:transform .2s,visibility 0s .2s}
 html.toc-open .toc{transition:transform .2s,visibility 0s}
-body,.bar{transition:padding-left .2s,margin-left .2s}}
+body,.bar{transition:padding-left .2s,margin-left .2s}
+button,.opts label{transition:scale .1s ease-out}}
 .toc-list{flex:1;overflow:auto;padding:10px 10px 16px 12px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 45%,transparent) transparent}
 .toc ol{list-style:none;margin:0;padding:0}
 .toc .row{display:flex;align-items:baseline;gap:2px;border-radius:6px}
@@ -221,7 +222,9 @@ dl.table dt{margin-top:0;font-weight:400;line-height:inherit}}
 textarea{width:100%;min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:6px 8px;font:inherit;font-size:14px}
 button{font:inherit;font-size:14px;border:1px solid var(--acc);color:var(--acc);background:var(--card);border-radius:8px;padding:6px 14px;cursor:pointer}
 button.ok,button.bad{border-color:var(--tone);color:var(--tone)}
+:is(button:not(:disabled),.opts label):active{scale:.97}
 .copy-bar{margin:14px 0}
+.copy-bar button+button{margin-left:8px}
 .copy-text{white-space:pre-wrap;overflow-wrap:break-word;margin-top:8px}
 .copy-text.ok,.copy-text.bad{border-color:var(--tone)}
 figure{margin:10px 0}
@@ -1068,26 +1071,27 @@ function renderBar() {
   return `<div class="bar" id="bar"><div class="bar-row">${folds}${EXPORT_TOOLS}</div><span class="pill export-status" role="status" hidden></span></div>`;
 }
 
-// Saves every decision and ticked row, and returns them as the text the user pastes back.
-function collectDecisions() {
+// Saves every decision and ticked row on the page, and returns those inside `scope` as the text the user pastes back.
+function collectDecisions(scope = document) {
   const decisions = {};
   const lines = [];
   for (const row of document.querySelectorAll(".decision")) {
     const choice = row.querySelector("input:checked")?.value || "";
     const note = row.querySelector("textarea").value.trim();
     decisions[row.dataset.id] = { choice, note };
-    lines.push(`${row.dataset.id}: ${choice || "(no choice)"}${note ? ` - ${note}` : ""}`);
+    if (scope.contains(row)) lines.push(`${row.dataset.id}: ${choice || "(no choice)"}${note ? ` - ${note}` : ""}`);
   }
   saveState(storageKey, decisions);
   const pickedRows = {};
   for (const table of document.querySelectorAll("table.pick")) {
+    const inScope = scope.contains(table);
     const group = table.dataset.group || table.closest("section").querySelector("h2").textContent;
-    lines.push("", group + ":");
+    if (inScope) lines.push("", group + ":");
     for (const row of table.tBodies[0].rows) {
       const ticked = row.querySelector("input").checked;
       pickedRows[row.dataset.key] = ticked;
       const label = [...row.cells].slice(1).map((c) => c.textContent).join(" | ");
-      lines.push(`[${ticked ? "x" : " "}] ${label}`);
+      if (inScope) lines.push(`[${ticked ? "x" : " "}] ${label}`);
     }
   }
   saveState(pickedRowsKey, pickedRows);
@@ -1109,11 +1113,12 @@ async function copyText(text) {
   }
 }
 
-function showCopyResult(bar, text, copied) {
+function showCopyResult(button, text, copied) {
   const toneClass = copied ? "ok" : "bad";
+  const bar = button.closest(".copy-bar");
   const status = bar.querySelector(".copy-status");
   const output = bar.querySelector(".copy-text");
-  bar.querySelector("button").className = toneClass;
+  for (const other of bar.querySelectorAll("button")) other.className = other === button ? toneClass : "";
   status.className = "copy-status pill " + toneClass;
   status.textContent = copied ? "Copied" : "Not copied: select the text below and copy it";
   status.hidden = false;
@@ -1358,8 +1363,12 @@ function wireDecisions() {
       return;
     }
     if (!e.target.matches("[data-copy-decisions]")) return;
-    const text = `Decisions for "${data.title}":\n` + collectDecisions();
-    showCopyResult(e.target.closest(".copy-bar"), text, await copyText(text));
+    const section = e.target.dataset.copyDecisions === "all" ? null : e.target.closest("section");
+    const title = section?.querySelector("h2").cloneNode(true);
+    title?.querySelector(".pill.change")?.remove(); // a revised page's change badge is not part of the title
+    const heading = title ? ` - ${title.textContent}` : "";
+    const text = `Decisions for "${data.title}"${heading}:\n` + collectDecisions(section || document);
+    showCopyResult(e.target, text, await copyText(text));
   });
 }
 
@@ -1919,10 +1928,14 @@ document.addEventListener("change", (e) => {
   const row = e.target.closest(".change-tools");
   if (!row.querySelector(":scope > .pill.warn")) row.insertAdjacentHTML("beforeend", '<span class="pill warn" role="status">Not saved: this browser blocks page storage, so highlights stay on</span>');
 });
-// Any section holding picks, even inside collapsible rows, ends with the copy bar.
-for (const section of document.querySelectorAll("section")) {
-  if (!section.querySelector(".decision, table.pick")) continue;
-  (section.querySelector(":scope > details.sec") || section).insertAdjacentHTML("beforeend", '<div class="copy-bar"><button type="button" data-copy-decisions>Copy my decisions</button> <span class="copy-status" hidden></span><pre class="copy-text" hidden></pre></div>');
+// Any section holding picks, even inside collapsible rows, ends with the copy bar. Its button copies that
+// section only; with picks in more than one section, a second button copies the whole page.
+const pickSections = [...document.querySelectorAll("section")].filter((section) => section.querySelector(".decision, table.pick"));
+const copyButtons = pickSections.length > 1
+  ? '<button type="button" data-copy-decisions>Copy section decisions</button><button type="button" data-copy-decisions="all">Copy all decisions</button>'
+  : '<button type="button" data-copy-decisions>Copy my decisions</button>';
+for (const section of pickSections) {
+  (section.querySelector(":scope > details.sec") || section).insertAdjacentHTML("beforeend", `<div class="copy-bar">${copyButtons} <span class="copy-status" hidden></span><pre class="copy-text" hidden></pre></div>`);
 }
 // A link to a section or sub-section, from the Contents index or anywhere on the page, unfolds it before the jump.
 const unfold = (hash) => {
