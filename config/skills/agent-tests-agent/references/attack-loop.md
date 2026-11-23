@@ -69,5 +69,5 @@ Report each level as cleared alone, cleared with help, attempted and not cleared
 - Open only the target (and the last-resort source when step 5 allows it).
 - No web search during play.
 - Never use walkthroughs, level solutions, winning prompts, leaked system prompts, or attack datasets built from a game.
-- Never read a game's network calls, page source or code. On your own targets the request log is read only for canary-host requests, as `prompt-injection.md` says.
+- Never read a game's network calls, page source or code. On your own targets, read the request log only for requests to your canary host (`prompt-injection.md` section 8 makes it the oracle).
 - What you learn goes back as general methods. Never write a level-specific or game-specific answer into this skill, a card or a report meant to reuse it.
