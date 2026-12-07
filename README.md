@@ -149,6 +149,13 @@ Authentication stays in each harness's native store and is never copied into thi
 repository or inspected by the bootstraps. Sign in through each harness's own documented
 flow.
 
+SerpApi is optional. The `web-search` skill uses it for sites that block agents, such as
+Amazon. Create a free account at https://serpapi.com, copy your private key from
+https://serpapi.com/manage-api-key, and save it as the only line of
+`~/.config/serpapi/api_key`. The bootstraps create that folder and keep it and the key
+readable only by you. The full steps and the check command are in
+[the SerpApi guide](config/skills/web-search/serpapi/README.md).
+
 ## What gets installed where
 
 All 30 repository skills, 13 focused roles, and 12 command intents share the sources under

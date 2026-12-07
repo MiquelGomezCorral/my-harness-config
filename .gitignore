@@ -4,6 +4,7 @@
 !.env.example
 auth.json
 mcp-auth.json
+api_key
 opencode.db*
 *.db*
 *.sqlite*

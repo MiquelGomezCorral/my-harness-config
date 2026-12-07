@@ -372,6 +372,17 @@ common_install_searxng() {
   fi
 }
 
+# The web-search skill's serpapi.py reads the key the user saves here by hand (its KEY_FILE).
+common_prepare_serpapi_key_folder() {
+  local folder="${XDG_CONFIG_HOME:-$HOME/.config}/serpapi"
+
+  common_ensure_directory "$folder"
+  chmod 700 "$folder"
+  if [[ -f "$folder/api_key" ]]; then
+    chmod 600 "$folder/api_key"
+  fi
+}
+
 common_install_shared() {
   local searxng_enabled=true searxng_mcp_enabled=true arg
 
@@ -395,6 +406,7 @@ common_install_shared() {
   common_prepare_portable_skills
   common_link_ocr
   common_link_managed "$COMMON_ROOT/config/bin/explore.py" "$HOME/.local/bin/explore"
+  common_prepare_serpapi_key_folder
   if $searxng_enabled; then
     common_install_searxng
   fi

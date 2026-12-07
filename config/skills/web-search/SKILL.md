@@ -43,3 +43,26 @@ configured local SearXNG MCP tools (`mcp__searxng__searxng_web_search` and
 - If native web search is unavailable, report that limitation instead of adding another search backend.
 - If Pi's local SearXNG service is unavailable, report that limitation; do not fall back to
   paid search APIs or delegate search to Codex.
+
+## When Search Hits a Wall: SerpApi
+
+Everything above goes first: it is free and covers most tasks. SerpApi is the escalation
+layer for what it cannot reach. It runs the search on the real site through its own proxies
+and returns structured data, on a free plan with a small monthly quota.
+
+Switch to it only at a wall:
+
+- A site blocks agents (Amazon always does, so skip the attempt), or a fetch returns a
+  captcha or an empty shell.
+- The task needs live data from inside a site's own search: prices, stock, specifications,
+  ratings, review text, sellers.
+- The task needs structured results that snippets cannot give: flights, hotels, map
+  listings, citation counts, job listings, search trends.
+- The task is a product search, a product comparison, or "best X for Y" purchase research.
+
+A search tool that is missing or down is not a wall: report it, as Safety says.
+
+Before the first call, read `serpapi/README.md` in this skill. It holds the budget rules and
+routes to the guide for the task (Amazon, product research, other engines, call syntax).
+Every call goes through `python3 <skill>/serpapi/scripts/serpapi.py`, which keeps the API key
+out of the command line and the output.
