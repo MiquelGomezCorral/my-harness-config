@@ -162,8 +162,9 @@ All 30 repository skills, 13 focused roles, and 12 command intents share the sou
 `config/`. Native adapters load each command's owning skill and forward its arguments.
 Skills are linked one entry at a time, so unrelated user skills remain available; dangling links
 into `config/skills` or the portable skill clones are backed up on the next install, and other
-links stay. Native mutable config is merged; malformed files are left untouched and managed
-conflicts receive private backups.
+links stay. A skill named in `config/disabled-skills` keeps its source in the repository but is
+not linked into any harness, and a link the bootstrap made earlier is backed up. Native mutable
+config is merged; malformed files are left untouched and managed conflicts receive private backups.
 
 | Harness | Shared assets and policy | Roles and commands | MCP configuration |
 | --- | --- | --- | --- |
@@ -179,7 +180,7 @@ the service, executable, and each harness's native runtime.
 ## Skills and agents
 
 All shared skills are owned by `config/skills`. Invoke one explicitly with `$skill-name`,
-for example `$workflow`, `$code`, `$review`, `$cleanup`, or `$writing`. `$workflow` starts
+for example `$workflow`, `$code`, `$review`, or `$cleanup`. `$workflow` starts
 with the idea and evidence, then carries an approved wave through its PR slices. Twelve
 focused TOML roles in `config/agents/` render to each harness's native role format.
 `diagram-worker` creates planning visuals under the workflow's

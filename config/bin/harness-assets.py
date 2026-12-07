@@ -70,12 +70,29 @@ def ensure_directory(path: pathlib.Path, backup_root: pathlib.Path) -> pathlib.P
     return path
 
 
-def prune_dangling(target: pathlib.Path, roots: list[pathlib.Path], backup_root: pathlib.Path) -> None:
-    """Back up dangling links into a source this repository manages; every other entry stays."""
+def disabled_skills(source: pathlib.Path) -> set[str]:
+    """Skills kept out of every harness; the file sits beside the skills source, in the repository."""
+    listing = source.parent / "disabled-skills"
+    if not listing.is_file():
+        return set()
+    return {
+        line.strip()
+        for line in listing.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    }
+
+
+def prune_dangling(
+    target: pathlib.Path,
+    roots: list[pathlib.Path],
+    backup_root: pathlib.Path,
+    disabled: set[str] = frozenset(),
+) -> None:
+    """Back up links into a source this repository manages that are dangling or hold a disabled skill."""
     # A missing portable clone is not a source yet, so links into it are not ours to judge.
     managed = {path for root in roots if root.is_dir() for path in (root.absolute(), root.resolve())}
     for entry in target.iterdir():
-        if not entry.is_symlink() or os.path.exists(entry):
+        if not entry.is_symlink() or (os.path.exists(entry) and entry.name not in disabled):
             continue
         # The OS resolves a relative link from the physical folder it sits in, symlinks before `..`.
         destination = pathlib.Path(os.path.realpath(entry.parent / os.readlink(entry)))
@@ -87,6 +104,7 @@ def install_skills(args: argparse.Namespace) -> None:
     target = ensure_directory(pathlib.Path(args.target), pathlib.Path(args.backup))
     roots = [pathlib.Path(args.source), *(pathlib.Path(value) for value in args.portable)]
     skills: dict[str, pathlib.Path] = {}
+    disabled = disabled_skills(pathlib.Path(args.source))
     for root in roots:
         if not root.is_dir():
             continue
@@ -95,7 +113,7 @@ def install_skills(args: argparse.Namespace) -> None:
             skills[name] = root.resolve()
             continue
         for directory in root.iterdir():
-            if not (directory / "SKILL.md").is_file():
+            if not (directory / "SKILL.md").is_file() or directory.name in disabled:
                 continue
             existing = skills.get(directory.name)
             source = directory.resolve()
@@ -105,7 +123,7 @@ def install_skills(args: argparse.Namespace) -> None:
 
     if not skills:
         raise SystemExit(f"No shared skills found in {args.source}")
-    prune_dangling(target, roots, pathlib.Path(args.backup))
+    prune_dangling(target, roots, pathlib.Path(args.backup), disabled)
     for name, source in sorted(skills.items()):
         destination = target / name
         if destination.is_symlink() and destination.resolve() == source:

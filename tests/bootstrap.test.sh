@@ -220,6 +220,7 @@ ln -s "$REUSED_PI_ROOT/npm/node_modules/mcp-searxng/cli.js" "$REUSED_PI_ROOT/npm
 mkdir -p "$CODEX_HOME_ROOT/.agents/skills/user-skill"
 printf '%s\n' 'name: user-skill' > "$CODEX_HOME_ROOT/.agents/skills/user-skill/SKILL.md"
 ln -s "$REPO_ROOT/config/skills/retired-skill" "$CODEX_HOME_ROOT/.agents/skills/retired-skill"
+ln -s "$REPO_ROOT/config/skills/writing" "$CODEX_HOME_ROOT/.agents/skills/writing"
 # Relative link that reaches the skills folder through a symlinked alias, so only resolving from the
 # link's own folder (symlinks before `..`) lands it in the managed source.
 ln -s "$REPO_ROOT/config/skills" "$TEST_ROOT/repo-skills"
@@ -299,13 +300,13 @@ assert {path.stem for path in agents.glob("*.toml")} >= {"coder", "diagram-worke
 assert (backup / ".codex/agents/coder.toml").read_text() == "user-owned role\n"
 PY
 [[ "$(<"$CODEX_TARGET/auth.json")" == '{"auth":"preserve"}' ]]
-[[ -L "$CODEX_HOME_ROOT/.agents/skills/writing" ]]
+[[ ! -e "$CODEX_HOME_ROOT/.agents/skills/writing" && ! -L "$CODEX_HOME_ROOT/.agents/skills/writing" ]]
 [[ -L "$CODEX_HOME_ROOT/.agents/skills/diagram-design" ]]
 [[ -f "$CODEX_HOME_ROOT/.agents/skills/user-skill/SKILL.md" ]]
 [[ ! -e "$CODEX_HOME_ROOT/.agents/skills/retired-skill" && ! -L "$CODEX_HOME_ROOT/.agents/skills/retired-skill" ]]
 [[ ! -L "$CODEX_HOME_ROOT/.agents/skills/relative-retired-skill" ]]
 [[ -L "$CODEX_HOME_ROOT/.agents/skills/foreign-skill" ]]
-[[ "$(find "$CODEX_HOME_ROOT/.agents/skills" -maxdepth 1 -type l | wc -l)" -eq 33 ]]
+[[ "$(find "$CODEX_HOME_ROOT/.agents/skills" -maxdepth 1 -type l | wc -l)" -eq 32 ]]
 [[ -L "$CODEX_HOME_ROOT/.local/share/my-codex-config/external-skills/diagram-design/skills/diagram-design" ]]
 [[ "$(grep -c '^git clone' "$STUB_LOG")" -eq 1 ]]
 [[ -L "$CODEX_TARGET/commands" ]]
@@ -458,7 +459,7 @@ assert "thinking:" not in role
 assert "thinking:" not in (root / "agents/diagram-worker.md").read_text(encoding="utf-8")
 prompt = (root / "prompts/review.md").read_text(encoding="utf-8")
 assert "$@" in prompt and "review" in prompt, prompt
-assert (root / "skills/writing").is_symlink()
+assert not (root / "skills/writing").exists()
 assert (root / "skills/diagram-design").is_symlink()
 assert "User Pi instructions" in (root / "AGENTS.md").read_text(encoding="utf-8")
 assert len(list((root / "agents").glob("*.md"))) == 14
@@ -545,9 +546,9 @@ assert (home / ".gemini/config/plugins/my-codex-config/agents/coder/agent.md").i
 assert "tools:" not in (home / ".gemini/config/plugins/my-codex-config/agents/coder/agent.md").read_text()
 assert "User AGY instructions" in (home / ".gemini/GEMINI.md").read_text()
 agy_skills = home / ".gemini/config/skills"
-assert (agy_skills / "writing").is_symlink()
+assert not (agy_skills / "writing").exists()
 assert (agy_skills / "user-skill/SKILL.md").is_file()
-assert len(list(agy_skills.glob("*"))) == 33
+assert len(list(agy_skills.glob("*"))) == 32
 cli = home / ".gemini/antigravity-cli"
 plugin = cli / "plugins/my-codex-config"
 assert len(list((cli / "agents").glob("*.md"))) == 14

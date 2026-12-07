@@ -1,0 +1,4 @@
+# Skill names the bootstrap keeps out of every harness, one per line. Their source stays in
+# config/skills/ and every documentation link to it keeps working; delete a line and rerun the
+# bootstrap to link that skill again.
+writing
