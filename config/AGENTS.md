@@ -24,6 +24,9 @@ not weaken security or explicit user constraints.
   the same message, unasked. Prefer the actual browser URL that `hub.py publish` or the viewer prints
   over a filesystem path. If none is available, say so and give a clickable local-file link.
   Never invent a URL or publish a private artifact merely to obtain one.
+- After a large set of changes to a document the user must review, give a marked-changes version with
+  the change list, unasked: removed text struck out, added text underlined. For LaTeX, build a
+  `latexdiff` PDF (`writing`, `references/latex.md`).
 - Show every page the user should open through the `agent-artifacts` skill's page hub, never a
   server of your own, and list every app preview you run on that hub.
 - On long work, give status without being asked: done, running, next.
