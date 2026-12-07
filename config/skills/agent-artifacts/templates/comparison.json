@@ -73,6 +73,7 @@
           "type": "figure",
           "src": "mockup.html",
           "height": 320,
+          "title": "The screen users would see",
           "caption": "Redis and the database keep this screen; a signed cookie cannot revoke the session behind it."
         }
       ]

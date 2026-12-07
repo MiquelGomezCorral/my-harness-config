@@ -64,7 +64,7 @@ not a frame's own files, so a `"directory"` plot loses its `plotly.min.js` there
 
 The page adds `?theme=light` or `?theme=dark` to the address of a framed `.html` figure and
 reloads the frame when the reader toggles the theme; the maximize button over the frame opens it
-full screen with the theme it opened in. So the plot reads the parameter once, when it loads, and
+in the page viewer with the theme it opened in. So the plot reads the parameter once, when it loads, and
 applies the page palette. Opened alone it has no parameter and follows `prefers-color-scheme`.
 
 `THEME_SCRIPT` in `example.py` does this in a `post_script`, and needs no edit beyond the layout it

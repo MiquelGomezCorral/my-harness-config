@@ -26,12 +26,13 @@ when the user asks for the link. The `excalidraw` CLI's `render` never uploads.
   (`excalidraw`).
 - `source`: the `.excalidraw` file, so the reader can open and edit it.
 - `dark`: the dark render, when you make one (below).
+- `title`: a short name for the drawing, shown above the caption and in the viewer.
 - `caption`: the takeaway, in a sentence. A drawing is not evidence that the thing it shows exists.
 
 ```json
 { "type": "figure", "src": "drawings/signup.png", "dark": "drawings/signup-dark.png",
   "source": "drawings/signup.excalidraw", "alt": "Signup wireframe, three steps",
-  "caption": "Three steps, one decision per screen." }
+  "title": "Signup flow", "caption": "Three steps, one decision per screen." }
 ```
 
 Render at `--scale 2 --max-width 8192 --max-height 8192`; without the limits the CLI shrinks a large

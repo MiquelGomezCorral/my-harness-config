@@ -38,14 +38,21 @@ is one of `ok`, `bad`, `warn`, `info`, or `muted`.
 | `compare` | `options` (`name`, `summary`, `pros`, `cons`), `criteria` (`name`, `values` per option), `recommended` |
 | `decisions` | `items` (`id`, `title`, `description`, `question`, `options`, `recommended`, `why`, optional `technical`; older items with only `question` and `context` still render) |
 | `code` | `text` |
-| `figure` | `src` (a file next to the page: image, `.html`, or `.mp4`/`.webm` video) or `mermaid` (Mermaid text, drawn on the page; no file), `dark` (an image shown instead of `src` in the dark theme), `caption`, `alt`, `source` (editable file or URL), `height` for HTML, optional `details` (`title`, `text`, `code`: a closed fold-out under the caption, as in a gallery item) |
-| `gallery` | `items` (`src` or `mermaid`, `dark`, `caption`, `alt`: images, GIFs, videos, Mermaid diagrams, or `.html` plots with a `height`; each figure's media opens in the page's viewer (a plot from its maximize button; a video keeps its player); optional `details` (`title`, `text`, `code`) folds out under the caption, closed, with `code` as monospace lines that scroll inside the card) or `groups` (`title`, optional `note`, `items`: one titled row with a divider line per method or experiment), `width` (card width in px, default 320; cards keep it and never stretch, so it sets how many share a row on a full-width page: up to 334 for 3, 335 to 508 for 2, more for 1; phones show 1), `pixelated` (crisp upscaled pixel art) |
+| `figure` | `src` (a file next to the page: image, `.html`, or `.mp4`/`.webm` video) or `mermaid` (Mermaid text, drawn on the page; no file), `dark` (an image shown instead of `src` in the dark theme), `title` (a short name for the figure), `caption` (what it shows and why it matters), `alt`, `source` (editable file or URL), `height` for HTML, optional `details` (`title`, `text`, `code`: a closed fold-out under the caption, as in a gallery item) |
+| `gallery` | `items` (`src` or `mermaid`, `dark`, `title`, `caption`, `alt`: images, GIFs, videos, Mermaid diagrams, or `.html` plots with a `height`; each figure's media opens in the page's viewer (a plot from its maximize button; a video keeps its player); optional `details` (`title`, `text`, `code`) folds out under the caption, closed, with `code` as monospace lines that scroll inside the card) or `groups` (`title`, optional `note`, `items`: one titled row with a divider line per method or experiment), `width` (card width in px, default 320; cards keep it and never stretch, so it sets how many share a row on a full-width page: up to 334 for 3, 335 to 508 for 2, more for 1; phones show 1), `pixelated` (crisp upscaled pixel art) |
 | `html` | `html`, only for a hand-drawn SVG or markup no other block covers |
 
 An `icon` is a key of `icons.json`, the skill's Lucide catalog of 100 icons, and draws on cards, steps, details rows, and
 chips; pick one by meaning from the [template guide](templates.md#icons-never-emoji). An unknown name draws
 nothing, and `fill.py` warns about it. Never use emoji on a page: use an icon, and add a missing one as the
 [template guide](templates.md#icons-never-emoji) says.
+
+**Give every figure a `title` and a `caption`.** The `title` is a short name (a few words, up to about 10); the
+`caption` is the explanation and states the takeaway. Write both once, here: the page shows the title in bold above the
+caption under the figure, and the viewer (a blurred panel over the page) shows both left-aligned under the image, below
+a thin line, in an area of fixed size, then updates them as the reader steps through a gallery. The viewer cuts a long
+title (after two lines) or caption with an ellipsis, so put the takeaway first. Do not repeat the title inside the
+caption. A figure with only a `caption` still works; with neither, the viewer leaves that text area empty.
 
 `statuses` maps each finding `status` key to a `label` and a `tone`. Without it, the keys
 are `ok`, `bad`, `decide`, and `info`.
@@ -85,14 +92,14 @@ Every page has four buttons at the right of its sticky bar at the top, apart fro
 - **Export PDF** prepares the page, then opens the print dialog: light theme, every section and row
   open, every graph and Mermaid diagram loaded and drawn at the desktop layout width, the same sheet as Ctrl+P. Afterwards the page goes back as it was.
 - **Export Markdown** downloads `<title-slug>.md` with the whole page as text. Image and graph
-  paths stay as the page writes them, a Mermaid figure becomes a ```` ```mermaid ```` fence (GitHub draws it) with its caption below, and each row is a foldable `<details>`.
+  paths stay as the page writes them, a Mermaid figure becomes a ```` ```mermaid ```` fence (GitHub draws it) with its title and caption below, and each row is a foldable `<details>`.
 - **Export zip** downloads `<title-slug>.zip`: that `.md`, every file the page shows (figure and
   gallery `src`, `dark` and `source`, with their relative paths) and `data.json`. A file that cannot be
   fetched is left out and the page says how many. A framed `.html` figure's own files are not
   collected, so a plot that must travel in the zip or open from disk should be self-contained
   (Plotly: `include_plotlyjs=True`).
 - **Copy Markdown** copies a plain version for a chat: no paths, no HTML, each figure one
-  `[figure: caption]` line, each row a bold title over a quote.
+  `[figure: title — caption]` line, each row a bold title over a quote.
 
 The Markdown includes the reader's saved decision picks and notes. The converter lives in
 `page.html`, so a page gets the buttons when it is rendered again. For the same text without a

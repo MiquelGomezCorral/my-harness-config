@@ -92,7 +92,8 @@
           "type": "figure",
           "src": "loop.svg",
           "source": "loop.excalidraw",
-          "caption": "F1: the guard sends an expired session to `/login`, which sends it straight back."
+          "title": "F1: the redirect loop",
+          "caption": "The guard sends an expired session to `/login`, which sends it straight back."
         }
       ]
     },
@@ -139,12 +140,14 @@
         {
           "type": "figure",
           "src": "expired-session.png",
-          "caption": "L1: the browser lands on `/login` after one redirect."
+          "title": "L1: after one redirect",
+          "caption": "The browser lands on `/login`."
         },
         {
           "type": "figure",
           "src": "expired-session.webm",
-          "caption": "L1: reload `/home` with an expired cookie."
+          "title": "L1: reload with an expired cookie",
+          "caption": "Reload `/home` with an expired cookie."
         }
       ]
     },

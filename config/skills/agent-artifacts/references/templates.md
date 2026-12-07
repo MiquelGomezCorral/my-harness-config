@@ -159,7 +159,8 @@ To add a Lucide icon the catalog lacks:
         {
           "type": "figure",
           "src": "loop.png",
-          "caption": "F1: the guard sends an expired session to `/login`, which sends it straight back."
+          "title": "F1: expired session loops through `/login`",
+          "caption": "The guard sends an expired session to `/login`, which sends it straight back."
         }
       ]
     }
@@ -271,6 +272,7 @@ To add a Lucide icon the catalog lacks:
           "type": "figure",
           "src": "recall.html",
           "height": 420,
+          "title": "Recall@10 over training",
           "caption": "The tuned ranker passes the 90% line by 20k steps; the baseline never gets there. Plotly export, 2026-10-10 14:20."
         },
         {
@@ -278,8 +280,8 @@ To add a Lucide icon the catalog lacks:
           "heading": "Example queries",
           "width": 320,
           "groups": [
-            { "title": "Baseline", "items": [{ "src": "gifs/q1-baseline.gif", "caption": "Query 1: rank 7 of 10" }] },
-            { "title": "Tuned ranker", "items": [{ "src": "gifs/q1-tuned.gif", "caption": "Query 1: rank 1 of 10",
+            { "title": "Baseline", "items": [{ "src": "gifs/q1-baseline.gif", "title": "Query 1", "caption": "The right document ranks 7 of 10." }] },
+            { "title": "Tuned ranker", "items": [{ "src": "gifs/q1-tuned.gif", "title": "Query 1", "caption": "The right document ranks 1 of 10.",
               "details": { "title": "Ranked list", "code": "1  q1-doc-04  0.93\n2  q1-doc-11  0.88" } }] }
           ]
         }
@@ -508,6 +510,7 @@ states the takeaway and `details.code` can hold the text for readers who want to
 {
   "type": "figure",
   "mermaid": "flowchart LR\n  API[API] --> J[(jobs table)]\n  W[Worker] --> J",
+  "title": "How the API and the workers meet",
   "caption": "The API and the workers meet only at the jobs table.",
   "details": { "title": "Mermaid text", "code": "flowchart LR\n  API[API] --> J[(jobs table)]\n  W[Worker] --> J" }
 }
@@ -515,7 +518,7 @@ states the takeaway and `details.code` can hold the text for readers who want to
 
 Give a gallery item an optional `id` (`"id": "jobs-flow"`) when you will edit its `mermaid` or `src`
 between versions (a standalone figure is matched by its position, so it needs none): the page matches items by `id` first, so the edit reads as changed instead of
-added plus removed. The change list labels a Mermaid item by its caption, else the first line of its text.
+added plus removed. The change list labels an item by its `id` and `title` (or `name`, `question`) when set; else `text`, `caption`, `src`, or the first Mermaid line.
 
 **Pitfalls**
 - **The TL;DR must stand alone.** A reader who stops there should still know the answer.
@@ -621,6 +624,6 @@ block, one level deeper inside a row or inset. Collapsed sections are included.
 | `compare` | Table of options by criteria, then each option's pros and cons; the recommended option in bold |
 | `decisions` | `###` id and title, description, question, options (recommended marked), why; the reader's saved pick and note |
 | `code` | Fenced block, the fence longer than any backticks inside |
-| `figure`, gallery item | `![caption](src)`; an `.html` frame is `> [interactive figure: ...]`; a gallery item is a bullet, its fold-out nested under it (plain: `[figure: caption]`) |
-| `figure`, gallery item with `mermaid` | a ```` ```mermaid ```` fence, then the caption (plain: `[figure: caption]`); `src` and `dark` are ignored |
+| `figure`, gallery item | `![title — caption](src)`; an `.html` frame is `> [interactive figure: ...]`; a gallery item is a bullet, its fold-out nested under it (plain: `[figure: title — caption]`) |
+| `figure`, gallery item with `mermaid` | a ```` ```mermaid ```` fence, then the title and caption (plain: `[figure: title — caption]`); `src` and `dark` are ignored |
 | `html` | `> [HTML block, not included in Markdown]` (plain: `[figure]`) |

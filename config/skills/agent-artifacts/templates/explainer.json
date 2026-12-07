@@ -74,6 +74,7 @@
         {
           "type": "figure",
           "src": "architecture.svg",
+          "title": "How the API and the workers meet",
           "caption": "The API and the workers meet only at the jobs table.",
           "source": "architecture.excalidraw"
         }

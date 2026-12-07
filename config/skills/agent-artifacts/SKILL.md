@@ -154,7 +154,8 @@ the tool and makes the file; this section holds what the page does with it.
   `+`/`-` or the zoom buttons go up to 20x, a drag moves it, `0` or a double-click fits it again,
   and the arrows step through the gallery the figure sits in. A `.html` plot opens from the
   maximize button over its corner and keeps its own hover and zoom; a video keeps its player and
-  never opens the viewer. Only the media opens it, never the caption or a link. Inside a full-screen
+  never opens the viewer. Only the media opens it, never the caption or a link. The viewer shows the figure's
+  `title` and `caption` below the image, and they change as the arrows step. Inside an open
   plot, Esc works only before you click the plot; after that, close with the button or a click
   outside it.
 - **`mermaid` instead of `src`.** Mermaid text is drawn on the page with the Pele engine, in the
@@ -171,7 +172,7 @@ the tool and makes the file; this section holds what the page does with it.
 - **Other kinds.** A short linear flow is a `steps` block; a tiny one-off drawing is inline SVG in
   an `html` block.
 
-Give every figure a caption that states its takeaway. A diagram explains; it is not evidence
+Give every figure a short `title` and a `caption` that states its takeaway. A diagram explains; it is not evidence
 that the behavior it shows exists. Open the page and check that labels fit and nothing is
 clipped at desktop and phone widths; for the phone view use `--width 390` (see
 [Live evidence](#live-evidence)).

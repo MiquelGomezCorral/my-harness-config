@@ -107,7 +107,8 @@
           "type": "figure",
           "src": "phase-1-recall.html",
           "height": 420,
-          "caption": "Recall@10 over training, from a plotly export (updated 2026-10-10 14:20): the tuned ranker passes the 90% line by 20k steps; the baseline wobbles around it."
+          "title": "Recall@10 over training",
+          "caption": "From a plotly export (updated 2026-10-10 14:20): the tuned ranker passes the 90% line by 20k steps; the baseline wobbles around it."
         },
         {
           "type": "gallery",
@@ -117,11 +118,11 @@
             {
               "title": "Baseline",
               "note": "BM25 only: the right document often sits low in the list.",
-              "items": [{ "src": "queries/q1-baseline.gif", "caption": "Query 1 · rank 7 of 10" }]
+              "items": [{ "src": "queries/q1-baseline.gif", "title": "Query 1", "caption": "The right document ranks 7 of 10." }]
             },
             {
               "title": "Tuned ranker",
-              "items": [{ "src": "queries/q1-tuned.gif", "caption": "Query 1 · rank 1 of 10" }]
+              "items": [{ "src": "queries/q1-tuned.gif", "title": "Query 1", "caption": "The right document ranks 1 of 10." }]
             }
           ]
         }
