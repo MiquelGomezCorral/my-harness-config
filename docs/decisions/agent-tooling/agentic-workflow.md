@@ -119,6 +119,10 @@ slices with inspectable verification and explicit human authority across project
   highlights are derived views, never edits to the shared source or proof of completion.
 - Brief tasks reduce effort and artifacts while preserving applicable authority,
   scope, evidence, and human-validation gates.
+- A change that needs a flow map gets one before its first edit (`code-quality`'s
+  `ui-flow-map.md` says which). Inside a workflow the map is part of the plan the human approves
+  (a `Flow map:` line beside `UI impact:`), so it adds no stop of its own; outside one the agent
+  shows it and waits for the human's OK.
 - Human plan review uses a concise filled-in brief drawn by the artifacts page engine, so
   plan pages share the artifact palette, icons, versions, and change marks. The engine owns
   layout, icons, and expandable detail; agents supply content and useful artifacts. The
@@ -214,6 +218,9 @@ migration and slice targeting are covered by the live progress walkthrough; brow
 view preservation, and offline presentation require a bounded local walkthrough.
 Diagram presentation and comprehension remain Review-only: compare the revised diagram
 with its grounded brief and full plan, including the actual embedded view.
+Flow maps are owned by the [flow map reference](../../../config/skills/code-quality/references/ui-flow-map.md).
+Whether a map was drawn before the first edit, and its arrows walked, is Review-only: live
+builder runs measure it.
 
 The workflow-progress map manifest owns focus bindings; the CLI validates run content, and
 its browser adapter validates imported graph inputs before native display. Focused
@@ -223,6 +230,9 @@ diagram comprehension remains Review-only.
 
 ## History
 
+- 2026-12-24: Added the flow map before changes to screens or back paths, because steps and
+  back paths that led to the wrong place kept coming back in the user's UI corrections, and
+  the user wanted to see the route before any code.
 - 2026-11-09: Coding loops could run many rounds fixing every P2/P3 and patching fixes on top of
   fixes. After comparing Google's elephant-goldfish review loop, the user capped P2/P3 fixes at
   two rounds and made agents tell an old bug from one the last fix caused, which gets that fix

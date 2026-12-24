@@ -149,6 +149,9 @@ artifact.
   reason, sized as code-quality [ui.md](../../code-quality/references/ui.md) (*Inspect the
   running app*) says. The planner picks it without asking the human; the coding loop
   re-sizes it each round.
+- Record each slice's `Flow map:` as `none`, or as the link to its map on the plan page when the
+  slice needs one; [ui-flow-map.md](../../code-quality/references/ui-flow-map.md) says when. The
+  map is part of the plan the human approves.
 - Prefer the closest realistic path a real user or caller takes. Do not substitute a unit
   test, mocked harness, or shape assertion for the live route, and do not treat passing
   small tests as evidence that the live behavior works.

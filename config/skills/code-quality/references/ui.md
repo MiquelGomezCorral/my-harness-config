@@ -44,6 +44,8 @@ and many items. Layouts break first on extreme content.
 logos or quotes. Use the project's data, or sample data plainly marked as sample.
 - **Design every supported theme together**, not one then the other.
 - **Design alternatives differ on one named question**, and the reply says what it is.
+- **Draw the flow map first when screens or back paths change**, and wait for the user's OK
+before the first edit. [`ui-flow-map.md`](ui-flow-map.md) says which changes count and how to draw it.
 
 ### Layout and space
 
@@ -159,6 +161,21 @@ secondary text. *Seen:* "artifact-hub-discovery" next to "One page hub — resul
 - **One icon family for controls**, stroke weight matched to the text beside it, outline by
 default. Real logos stay as they are; never emoji or Unicode glyphs as icons. Icons and
 markers in one row share one size and one center line with their text.
+- **Center an icon that stands alone on a button by its shape, not its box**, whatever the
+button's shape. Measure from the outermost points of the drawn shape, not from the SVG box:
+library icons are often already shifted inside it. Two cases, and the first one wins:
+  - A filled shape with a point (play, send, arrowhead) on a round or rounded button is centered
+    when the smallest circle around it sits on the button's center. Within 1 px, leave it;
+    otherwise move it until it does, even when its gaps to the edges already match.
+  - Any other icon, and a pointed one on a button with sharp corners, is centered when the gaps
+    from its outermost points to the button's edges match, left with right and top with bottom.
+    Within 1 px, leave it; otherwise move it until they do. Do not use the circle on open or
+    stroked shapes (chevron, arrow, search): it moves icons that are already centered.
+
+  In the first case, for our own SVG cropped tight to an equal-sided triangle pointing right:
+  `translate: calc((100% - 2 * var(--r)) / 6)`, where `--r` is the triangle's own corner radius
+  as drawn on screen: `0px` when sharp, never a bare `0`, which makes the browser drop the line.
+  A triangle pointing another way moves the same distance toward its point.
 - **Consistent surfaces:** borders for structure, soft shadows only for raised layers (per
 theme; dark uses lighter surfaces instead), one radius scale.
 
@@ -313,7 +330,7 @@ delivered screen itself. An app that will not start means blocked, not done.
   screens with motion on and off.
 - **Who checks:** at noticeable and big the builder, or its parent when the builder has no
   nesting grant, has `ui-checker` (through `super-agent`) check each changed screen and each
-  screen sharing a changed component. Brief it with the URL, the
+  screen sharing a changed component. Brief it with the URL, the flow map when there is one, the
   clicks to each state, the languages, whether the dark theme follows the OS preference or has its
   own toggle, and a base build or URL when there is one. At noticeable and big, outside a
   workflow, the builder runs `scripts/check-ui.mjs` itself only to re-check a fix. It fixes every
