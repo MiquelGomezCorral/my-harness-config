@@ -14,3 +14,4 @@ Records are grouped by capability and stable concern so agents can read the smal
 - [Artifact pages](agent-tooling/artifact-pages.md) — One page hub on port 3200 that serves and lists every agent page and app, owned by the agent-artifacts skill.
 - [Ponytail core](agent-tooling/ponytail.md) — Ponytail v5.3.2 copied in as the base of `code-quality` and `review`, pinned and synced by hand, never downloaded.
 - [Figures](agent-tooling/figures.md) — One `figures` skill that routes Pele, diagram-design, Excalidraw and Plotly, with figures that match the artifact page themes.
+- [Shared memory](agent-tooling/shared-memory.md) — One private Git memory shared by every agent, with levels, generated indexes and BM25 search; per-repo `agent-memory/` keeps plans, artifacts and run state.

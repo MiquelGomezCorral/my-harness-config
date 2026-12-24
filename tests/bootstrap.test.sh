@@ -328,6 +328,7 @@ PY
 [[ -f "$BACKUP_ROOT/.codex/hooks.json" ]]
 [[ -L "$CODEX_HOME_ROOT/.local/bin/ocr-go" ]]
 [[ -L "$CODEX_HOME_ROOT/.local/bin/explore" ]]
+[[ -L "$CODEX_HOME_ROOT/.local/bin/memory" ]]
 SEARXNG_SETTINGS="$CODEX_HOME_ROOT/.local/share/my-codex-config/searxng/config/settings.yml"
 grep -Eq '^  secret_key: "[0-9a-f]{64}"$' "$SEARXNG_SETTINGS"
 grep -q '^use_default_settings: true$' "$SEARXNG_SETTINGS"

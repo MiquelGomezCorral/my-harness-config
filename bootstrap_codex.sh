@@ -110,7 +110,7 @@ check_source() {
     config/plugins/vault-context/vault-context.schema.json
     config/plugins/vault-context/stopwords/en.json
     config/plugins/vault-context/stopwords/es.json
-    config/bin/update-codex config/skills/review/scripts/ocr-opencode-go config/bin/explore.py
+    config/bin/update-codex config/skills/review/scripts/ocr-opencode-go config/bin/explore.py config/bin/memory.py
     config/skills/super-agent/references/model-catalog.yaml
     config/plugins/vault-context config/searxng/settings.yml
     bootstrap_pi.sh bootstrap_agy.sh
