@@ -76,25 +76,23 @@ context conflicts or a non-Git action's bounds are missing.
    Run the planning reference's [planning steps](references/planning.md#run-the-planning-steps)
    in order. Investigation and live validation always run; the others run when their context
    calls for them:
-   1. `grill-me`, unless the request leaves no real choice. Investigation always runs. The
-      code-blind proposal, written by a worker through `super-agent`, runs when the design is
-      open or crosses a boundary.
+   1. `grill-me` (unless the request leaves no real choice), then investigation. The code-blind
+      proposal, written by a worker through `super-agent`, runs when the design is open or
+      crosses a boundary.
    2. "How and who live validates it?" until flow, expected result, and runner are confirmed.
    3. The discovery page, when there is something to decide.
    4. The slice-gate question after the human accepts the candidate, before `$review-plan`,
       when the wave has two or more slices.
    Say in one line which steps you skipped and why.
 
-   Initialize progress at intake. Mark `first-draft.investigate` and
-   `first-draft.live-validation` done as each ends. Mark `first-draft.grill-me`,
-   `first-draft.independent-proposal`, and `challenge-approve.slice-gates` done as each ends,
-   or `skipped` with its reason
-   (`progress.mjs update --run <Run ID> --skipped <step> --note "<reason>"`). A skipped
-   discovery page is recorded as a note on the run
-   (`progress.mjs update --run <Run ID> --note "discovery page skipped: <reason>"`). Validation
-   means a defined live test of the real behavior; unit tests never replace it. Define how to
-   live test every change on the plan. Show the discovery page (gate 1) when it ran, and revise
-   it from the feedback.
+   Initialize progress at intake. Mark `first-draft.grill-me`, `first-draft.investigate`,
+   `first-draft.independent-proposal`, `first-draft.live-validation`, and
+   `challenge-approve.slice-gates` done as each ends. Mark a by-context step that did not run
+   `skipped` with its reason
+   (`progress.mjs update --run <Run ID> --skipped <step> --note "<reason>"`).
+   Validation means a defined live test of the real behavior; unit tests never replace it.
+   Define how to live test every change on the plan. Show the discovery page (gate 1) when it
+   ran, and revise it from the feedback.
 2. **Improvement:** incorporate feedback, resolve choices, and add useful diagrams or
    mockups. Build a complete candidate wave with proposed slices, dependencies, checks,
    review depth, artifacts, and bounded authorizations. Present and revise it until the

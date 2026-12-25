@@ -7,15 +7,15 @@ and validation method before proposing implementation details.
 This phase runs the [planning steps](planning.md#run-the-planning-steps) that apply:
 `grill-me` on the request before any solution, the investigation (codebase mapping,
 research, the independent proposal when the design is open or crosses a boundary, artifacts),
-then "How and who live validates it?", which always runs.
+then "How and who live validates it?".
 During the investigation, a qualifying wave also runs the
 [probes](planning.md#probe-unproven-assumptions).
 
-When it runs, a worker writes the independent proposal through `super-agent`. Send it only
-verified problem facts, desired outcomes, constraints, and examples. Exclude repository code,
-inherited project design context, prior conclusions, and the preferred solution. Describe this
-as a task boundary, not as technical isolation. Return a candidate a human can understand and
-challenge.
+A worker writes the independent proposal through `super-agent`. Send it only verified
+problem facts, desired outcomes, constraints, and examples. Exclude repository code,
+inherited project design context, prior conclusions, and the preferred solution. Describe
+this as a task boundary, not as technical isolation. Return a candidate a human can
+understand and challenge.
 
 Offer a diagram with the first candidate when it clarifies a real flow, boundary, outcome,
 or decision. Follow [the diagram guide](diagrams.md); keep the task in prose when a visual
@@ -24,8 +24,8 @@ adds no useful information.
 Before the plan, when there is something to decide, present what discovery found on one
 discovery page (gate 1). It opens with a Requirements section, before any summary or stats
 section, built from the grill-me answers, or from the request when `grill-me` was skipped:
-each requirement with its ID (`R1`, `R2`, ...), its text, and the grill-me answer or request
-text that set it. Discovery sets the IDs. The page then covers codebase findings, external
+each requirement with its ID (`R1`, `R2`, ...), its text, and the words that set it.
+Discovery sets the IDs. The page then covers codebase findings, external
 research with sources, the independent proposal, options, and the open questions as a
 `decisions` block. The `agent-artifacts` rule that keeps small results in chat does not apply
 here.

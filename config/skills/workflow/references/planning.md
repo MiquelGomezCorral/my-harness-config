@@ -33,38 +33,31 @@ approval.
 
 ## Run the Planning Steps
 
-Each step below says when it applies, in brief and full mode alike; brief mode may shorten any
-step but never skips an always-run step. Mark each always-run step done when it ends. Mark a
-by-context step done or skipped when it ends. Say in one line which steps were skipped and why,
-and mark each skipped step `skipped` with that reason in the progress record:
-`progress.mjs update --run <id> --skipped <step> --note "<reason>"`. The human can overrule a
-skip. A plan amendment keeps every step.
+Run these in order. Brief and full mode use the same conditions: brief mode may shorten a step,
+never skip one that applies. Mark each step done when it ends, or `skipped` with its reason:
+`progress.mjs update --run <id> --skipped <step> --note "<reason>"`. Say in one line which
+steps were skipped and why; the human can overrule. A plan amendment keeps every step.
 
 Every question in these steps ends with a user answer. An answer the user already gave in
 the request counts: list it under `Confirmed` in the next ledger update so the user can
 correct it, and do not ask it again. Ask whatever is missing or vague.
 
-Always run:
-
-- **Investigate** (`first-draft.investigate`): as the [first draft](first-draft.md) describes.
-- **How and who live validates it?** (`first-draft.live-validation`): resolve the
-  [live-test questions](#define-the-live-test).
-- **Wave approval** before any coding, and the **result gate** (gate 3, [present to
-  human](present-to-human.md)).
-
-Run by context:
-
-1. **Grill me** (`first-draft.grill-me`): run `grill-me` on the request before proposing
-   anything. Skip it when the request leaves no real choice.
-2. **Independent proposal** (`first-draft.independent-proposal`): a worker writes the
-   code-blind proposal through `super-agent`. Run it when the design is open or crosses a
-   boundary.
-3. **Discovery page** (gate 1; no progress step of its own): show it when there is something to
-   decide. A skipped page is recorded as a note on the run:
+1. **Grill me + investigate** (`first-draft.grill-me`, `first-draft.investigate`,
+   `first-draft.independent-proposal`): run `grill-me` on the request before proposing
+   anything, unless the request leaves no real choice. Then investigate as the
+   [first draft](first-draft.md) describes, with the independent proposal when the design is
+   open or crosses a boundary.
+2. **How and who live validates it?** (`first-draft.live-validation`): resolve the
+   [live-test questions](#define-the-live-test).
+3. **Discovery page** (gate 1; no progress step): show it when there is something to decide.
+   Record a skip as a run note:
    `progress.mjs update --run <id> --note "discovery page skipped: <reason>"`.
-4. **Thumbs up on each slice?** (`challenge-approve.slice-gates`): after the human
-   accepts the candidate, when the wave has two or more slices. Resolve it with the
-   [slice-gate question](#ask-about-slice-gates).
+4. **Thumbs up on each slice?** (`challenge-approve.slice-gates`): when the wave has two or
+   more slices, resolve the [slice-gate question](#ask-about-slice-gates) after the human
+   accepts the candidate.
+
+Investigation, live validation, wave approval before any coding and the result gate (gate 3,
+[present to human](present-to-human.md)) always run.
 
 ## Track Decisions In Conversation
 
