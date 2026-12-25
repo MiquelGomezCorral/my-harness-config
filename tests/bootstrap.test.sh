@@ -341,7 +341,7 @@ fi
 grep -q 'BEGIN my-harness-config policy' "$CODEX_TARGET/AGENTS.md"
 grep -q 'User Codex instructions' "$CODEX_TARGET/AGENTS.md"
 grep -q 'Security Rules' "$CODEX_TARGET/AGENTS.md"
-if grep -q 'agent-guard unlock reads' "$CODEX_TARGET/AGENTS.md"; then
+if grep -Fq 'coordinating helper to three distinct files' "$CODEX_TARGET/AGENTS.md"; then
   printf 'Codex AGENTS.md must not carry the Claude-only policy add-on.\n' >&2
   exit 1
 fi
@@ -603,7 +603,7 @@ HOME="$CLAUDE_HOME" CLAUDE_CONFIG_DIR="$CLAUDE_HOME/.claude" BACKUP_ROOT="$TEST_
 [[ "$(find "$CLAUDE_HOME/.claude/agents" -maxdepth 1 -type f -name '*.md' | wc -l)" -eq 14 ]]
 grep -q 'User Claude notes' "$CLAUDE_HOME/.claude/CLAUDE.md"
 grep -q 'BEGIN my-harness-config policy' "$CLAUDE_HOME/.claude/CLAUDE.md"
-grep -q 'agent-guard unlock reads' "$CLAUDE_HOME/.claude/CLAUDE.md"
+grep -Fq 'coordinating helper to three distinct files' "$CLAUDE_HOME/.claude/CLAUDE.md"
 python3 - "$CLAUDE_HOME/.claude/skills" <<'PY'
 import pathlib
 import re
@@ -719,6 +719,205 @@ for model, prompt, subagent_type, env, denied in cases:
     out = subprocess.run([sys.executable, script], input=payload, text=True, check=True,
                          capture_output=True, env={**os.environ, **env}).stdout
     assert ("deny" in out) == denied, (model, prompt, subagent_type, env, out)
+PY
+
+GUARD_WORK="$TEST_ROOT/agent-guard"
+mkdir -p "$GUARD_WORK"
+python3 - "$REPO_ROOT/config/bin/opus-guard.py" "$GUARD_WORK" <<'PY'
+import contextlib
+import io
+import json
+import os
+import pathlib
+import runpy
+import subprocess
+import sys
+
+script, work = sys.argv[1], pathlib.Path(sys.argv[2])
+state, home, config, cwd = (work / name for name in ("state", "home", "claude", "cwd"))
+for folder in (state, home, config, cwd):
+    folder.mkdir(parents=True, exist_ok=True)
+project = work / "transcripts" / "project"
+project.mkdir(parents=True, exist_ok=True)
+os.environ.update({"XDG_STATE_HOME": str(state), "HOME": str(home), "CLAUDE_CONFIG_DIR": str(config)})
+os.environ.pop("AGENT_GUARD", None)
+hook_main = runpy.run_path(script)["main"]
+
+
+def write_jsonl(path, records):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(record) + "\n" for record in records), encoding="utf-8")
+
+
+def new_session(name, content, prompt_id="p1"):
+    path = project / f"{name}.jsonl"
+    write_jsonl(path, [{"type": "user", "promptId": prompt_id, "message": {"content": content}}])
+    return path
+
+
+def add_record(path, record):
+    with path.open("a", encoding="utf-8") as file:
+        file.write(json.dumps(record) + "\n")
+
+
+def add_message(path, prompt_id):
+    add_record(path, {"type": "user", "promptId": prompt_id, "origin": {"kind": "human"}, "message": {"content": "next"}})
+
+
+def hook(session_id, transcript, tool_name, tool_input, **extra):
+    payload = {"session_id": session_id, "transcript_path": str(transcript), "cwd": str(cwd),
+               "tool_name": tool_name, "tool_input": tool_input, **extra}
+    output, stdin = io.StringIO(), sys.stdin
+    sys.stdin = io.StringIO(json.dumps(payload))
+    try:
+        with contextlib.redirect_stdout(output):
+            hook_main()
+    finally:
+        sys.stdin = stdin
+    out = output.getvalue()
+    if not out.strip():
+        return None
+    decision = json.loads(out)["hookSpecificOutput"]
+    assert decision["permissionDecision"] == "deny", decision
+    return decision["permissionDecisionReason"]
+
+
+def read(session_id, transcript, name, **extra):
+    return hook(session_id, transcript, "Read", {"file_path": name}, **extra)
+
+
+def guard(session_id, transcript, *args):
+    return hook(session_id, transcript, "Bash", {"command": "agent-guard " + " ".join(args)})
+
+
+def three_then_denied(session_id, transcript, prefix, **extra):
+    for index in range(3):
+        assert read(session_id, transcript, f"{prefix}-{index}.txt", **extra) is None
+    reason = read(session_id, transcript, f"{prefix}-3.txt", **extra)
+    assert reason and "Read budget" in reason, reason
+
+
+# A main session with Class: D but no role line is capped, and the first user record skips isMeta.
+main = project / "main.jsonl"
+write_jsonl(main, [
+    {"type": "user", "isMeta": True, "promptId": "meta", "message": {"content": "Catalog role: coder"}},
+    {"type": "user", "promptId": "main-1", "message": {"content": "Class: D\nRead four files."}},
+    {"type": "assistant", "message": {"model": "claude-haiku-4-5"}},
+])
+three_then_denied("main", main, "main")
+
+# A session with role coder and no Class line reads ten files; sub_orchestrator is capped.
+coder = project / "coder.jsonl"
+write_jsonl(coder, [{"type": "user", "promptId": "coder-1", "message": {"content": [
+    {"type": "text", "text": "Catalog role: coder"},
+    {"type": "text", "text": "Read ten files."},
+]}}])
+for index in range(10):
+    assert read("coder", coder, f"coder-{index}.txt") is None
+
+coordinator = new_session("coordinator", "Catalog role: sub_orchestrator\nRead files.", "coordinator-1")
+three_then_denied("coordinator", coordinator, "coordinator")
+
+# A helper with no role line is capped even when the main transcript says coder.
+helper_main = new_session("helper", "Catalog role: coder", "helper-1")
+helper = project / "helper" / "subagents" / "agent-h1.jsonl"
+write_jsonl(helper, [
+    {"type": "user", "isMeta": True, "message": {"content": "Catalog role: coder"}},
+    {"type": "user", "message": {"content": "Do the work."}},
+])
+three_then_denied("helper", helper_main, "helper", agent_id="h1")
+
+# A helper whose own first message has role coder reads freely even when its parent has no role line.
+free_main = new_session("helper-free", "Read files.", "helper-free-1")
+free = project / "helper-free" / "subagents" / "agent-h2.jsonl"
+write_jsonl(free, [{"type": "user", "promptId": "h2-1", "message": {"content": "Catalog role: coder"}}])
+for index in range(10):
+    assert read("helper-free", free_main, f"helper-free-{index}.txt", agent_id="h2") is None
+
+# An old state file with a list of unlocked kinds keeps them lifted for the session.
+old_main = new_session("old-state", "Read files.", "old-1")
+old_state = state / "agent-guard" / "old-state.json"
+old_state.parent.mkdir(parents=True, exist_ok=True)
+old_state.write_text(json.dumps({"prompt_id": "old-1", "files": [], "unlocked": ["reads", "browser"]}), encoding="utf-8")
+for index in range(5):
+    assert read("old-state", old_main, f"old-{index}.txt") is None
+saved = json.loads(old_state.read_text(encoding="utf-8"))
+assert saved["unlocked"] == {"reads": None, "browser": None} and saved["ended"] == [], saved
+
+# A timed reads lift frees messages 1 and 2, then ends in message 3.
+timed = new_session("timed", "Read files.", "timed-1")
+receipt = guard("timed", timed, "unlock", "reads", "2")
+assert receipt and "unlocked reads" in receipt, receipt
+for index in range(5):
+    assert read("timed", timed, f"timed-1-{index}.txt") is None
+add_message(timed, "timed-2")
+for index in range(5):
+    assert read("timed", timed, f"timed-2-{index}.txt") is None
+add_message(timed, "timed-3")
+for index in range(3):
+    assert read("timed", timed, f"timed-3-{index}.txt") is None
+denied = [read("timed", timed, f"timed-3-{index}.txt") for index in (3, 4)]
+assert all(denied) and "lift ended" in denied[0], denied
+
+# Reports, tool results, meta peers and compact summaries do not advance a lift; a chat-only typed message does.
+raw = new_session("typed", "Read files.", "typed-1")
+receipt = guard("typed", raw, "unlock", "reads", "1")
+assert receipt and "unlocked reads" in receipt, receipt
+add_record(raw, {"type": "user", "promptId": "report", "origin": {"kind": "task-notification"}, "message": {"content": "report"}})
+add_record(raw, {"type": "user", "promptId": "tool", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "ok"}]}})
+add_record(raw, {"type": "user", "isMeta": True, "promptId": "peer", "origin": {"kind": "peer"}, "message": {"content": "peer"}})
+add_record(raw, {"type": "user", "isCompactSummary": True, "promptId": "compact", "message": {"content": "summary"}})
+for index in range(5):
+    assert read("typed", raw, f"typed-{index}.txt") is None
+add_message(raw, "chat")
+for index in range(3):
+    assert read("typed", raw, f"typed-after-chat-{index}.txt") is None
+reason = read("typed", raw, "typed-after-chat-3.txt")
+assert reason and "Read budget" in reason and "lift ended" in reason, reason
+
+# A chat-only typed message between two hook calls counts even though no hook runs for it.
+chat = new_session("chat-only", "Read files.", "chat-1")
+receipt = guard("chat-only", chat, "unlock", "reads", "2")
+assert receipt and "unlocked reads" in receipt, receipt
+add_message(chat, "chat-2")
+add_message(chat, "chat-3")
+for index in range(3):
+    assert read("chat-only", chat, f"chat-{index}.txt") is None
+reason = read("chat-only", chat, "chat-3.txt")
+assert reason and "Read budget" in reason and "lift ended" in reason, reason
+
+# A session lift survives more than three messages until a lock restores the budget.
+whole = new_session("all", "Read files.", "all-1")
+receipt = guard("all", whole, "unlock", "reads", "all")
+assert receipt and "unlocked reads" in receipt, receipt
+add_message(whole, "all-2")
+assert read("all", whole, "all-2.txt") is None
+add_message(whole, "all-3")
+assert read("all", whole, "all-3.txt") is None
+add_message(whole, "all-4")
+for index in range(4):
+    assert read("all", whole, f"all-4-{index}.txt") is None
+receipt = guard("all", whole, "lock", "reads")
+assert receipt and "locked reads" in receipt, receipt
+three_then_denied("all", whole, "all-locked")
+
+# An invalid lift is refused with one usage line and changes no state.
+refused = new_session("refused", "Read files.", "refused-1")
+receipt = guard("refused", refused, "unlock", "reads", "x")
+assert receipt and "Usage:" in receipt and "\n" not in receipt, receipt
+assert not (state / "agent-guard" / "refused.json").exists()
+three_then_denied("refused", refused, "refused")
+
+# Browser work is denied for the main agent and names the handoff.
+browser = new_session("browser", "Open a page.", "browser-1")
+reason = hook("browser", browser, "Bash", {"command": "playwright open https://example.com"})
+assert reason and "Browser and desktop" in reason and "computer-controller" in reason, reason
+
+# A real subprocess run must also deny, so the hook's entry point must call main().
+payload = {"session_id": "browser", "transcript_path": str(browser), "cwd": str(cwd),
+           "tool_name": "Bash", "tool_input": {"command": "playwright open https://example.com"}}
+out = subprocess.run(["python3", script], input=json.dumps(payload), text=True, capture_output=True, check=True).stdout
+assert json.loads(out)["hookSpecificOutput"]["permissionDecision"] == "deny", out
 PY
 
 # A user's own searxng server survives.

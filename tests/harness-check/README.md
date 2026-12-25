@@ -34,7 +34,7 @@ and `expect` with at least one of `contains` (strings in the final answer), `fil
 `denial` (true/false for a `PreToolUse` deny event). Unknown keys anywhere are errors.
 
 With 6 runs a side, candidate passes minus base passes >= 4 is "better", <= -4 is "worse",
-within 1 is "same" ("same, both failing" if both pass at most once), else "unclear"; other
+within 1 is "same" ("same, both failing" if both pass half their runs or fewer), else "unclear"; other
 counts are not judged. Median tokens, cost and time (ms) are shown, not judged. Errored runs
 (non-zero exit, timeout, no result, error result) fail, record their error and per-side count
 in the table and `result.json`; any error marks "not judged (errored runs)" and exits non-zero.

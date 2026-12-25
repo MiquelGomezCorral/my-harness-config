@@ -271,7 +271,8 @@ def verdict_for(runs: int, base: int, candidate: int) -> str:
     if abs(difference) >= 4:
         return "better" if difference > 0 else "worse"
     if abs(difference) <= 1:
-        return "same, both failing" if base <= 1 and candidate <= 1 else "same"
+        both_failing = base * 2 <= runs and candidate * 2 <= runs
+        return "same, both failing" if both_failing else "same"
     return "unclear"
 
 def format_medians(records: list[dict]) -> str:

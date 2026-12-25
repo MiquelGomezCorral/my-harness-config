@@ -1,6 +1,6 @@
 # Claude Code only
 
-- On Opus sessions a hook denies the fourth distinct file read in one human message; `agent-guard unlock reads` lifts it for the session, and only on the user's explicit words; `agent-guard lock reads` restores it.
-- On Opus sessions, a helper's reads count against its parent's three-file reading budget for the same human message; helpers on other models are exempt.
+- A hook holds the main agent and coordinating helper to three distinct files read per human message; `agent-guard unlock reads` lifts it for a few of the user's messages (3 unless the user gives a number), or the whole session when the user says so, and only on the user's explicit words; `agent-guard lock reads` restores it.
+- A helper's reads count against the same three-file budget as the main agent or a coordinating helper for that human message; a session, helper or main, is free only with a `Catalog role:` line other than `sub_orchestrator`, and one with no role line is held for reads.
 - Never `rm -r` a shell variable or a `$(...)` result; delete a temp folder by its literal path in its own command, or leave it in the scratchpad. Claude Code prompts the user for such removals even in bypass mode.
-- On Opus sessions a hook enforces the handoff of browser and desktop work to `computer-controller`; `agent-guard unlock browser` lifts it for the session, and only on the user's explicit words; `agent-guard lock browser` restores it.
+- A hook enforces the handoff of browser and desktop work to `computer-controller` for the main agent and coordinating helper, and holds a session with no role line for the browser too; `agent-guard unlock browser` lifts it for a few of the user's messages (3 unless the user gives a number), or the whole session when the user says so, and only on the user's explicit words; `agent-guard lock browser` restores it.
