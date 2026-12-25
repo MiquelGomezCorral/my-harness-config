@@ -34,8 +34,17 @@ rule, not a required layout.
 
 ### Before you build
 
-- **Reuse the project's system first.** Its components, tokens, icon set and patterns beat
-anything new. If the same detail exists two ways, one of them is a defect.
+- **Reuse the project's system first, and add no second copy.** Its components, tokens, icon set
+and patterns beat anything new. If the same detail exists two ways, one of them is a defect. Before
+you add or change an element, search for every other place that draws it, use or extend what is
+there, and say which component owns it and where it is used. A copy of what you change is part of
+the task, on screens the request did not name too. A second table, list, card or control for the
+same kind of item is a copy even when its columns or options differ. Merge the copies when every
+one shows the same thing with the same look and the merge only swaps each copy for one shared
+component, with no new option beyond what the task needs; otherwise name them in one line and ask.
+After the change, before you say done, run `node <skill folder>/scripts/ui-copies.mjs` and settle
+every line it prints, `new` or `old`, the same way. It misses reworded copies, so it never replaces
+the search by hand.
 - **Name the one job of the screen and its focal element.** Make that win through position,
 weight or space; demote everything else.
 - **Build with real content.** Longest and shortest titles, a missing description, zero, one
@@ -308,7 +317,8 @@ delivered screen itself. An app that will not start means blocked, not done.
 
 - **UI impact:** size each change by what a user sees, not by lines: how many screens show it,
   whether anything moves, whether what the user does changes. A shared component counts every
-  screen that shows it. When unsure, size one level up. The level sets the checks:
+  screen that shows it. When unsure, size one level up. The level sets the checks, and at every
+  level an edit to a UI file also runs the copy script (*Before you build*):
   - **none**: nothing a user sees changes (backend, tests, config, a refactor with the same
     output). No check; say in one line why.
   - **low**: a few words, one size or spacing fix, a small fix inside one component. The builder
