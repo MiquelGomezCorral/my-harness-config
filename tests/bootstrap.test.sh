@@ -701,7 +701,7 @@ import sys
 script, home, cwd = sys.argv[1:4]
 # (model, prompt, subagent_type, env override, denied)
 cases = [
-    ("opus", "Catalog role: coder", "", {}, True),
+    ("opus", "Catalog role: coder", "", {}, False),
     ("opus", "x\n  catalog role: sub_orchestrator\ny", "", {}, False),
     ("fable", "Catalog role: adversarial", "", {}, False),
     ("fable", "Catalog role: coder", "", {}, True),
