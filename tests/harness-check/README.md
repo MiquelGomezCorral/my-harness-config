@@ -17,21 +17,14 @@ extraction `filter`).
 
 ## One run
 
-The runner creates and resolves `${XDG_CACHE_HOME:-~/.cache}/harness-check/<timestamp>-<pid>/`,
-extracts the base commit with `git archive`, and takes the candidate source as given. Each
-side renders its own `config/bin/harness-assets.py` into `base/` or `candidate/`: skills,
-policy, settings (with `CLAUDE.md` excluded), agents and commands, with backups inside the
-run root. The `opus-guard.py` hook command gets `CLAUDE_CONFIG_DIR=<side>/.claude` (not the
-Claude process); a side that cannot render fails with its name and step. Every hook command
-must parse to an existing script inside that side's source.
+The runner creates a run root under `${XDG_CACHE_HOME:-~/.cache}/harness-check/`, extracts
+the base commit and renders each side's config from its own `config/bin/harness-assets.py`
+with backups inside the run root. A side that cannot render, or whose hook command does not
+point to an existing script inside its source, fails with its name and step.
 
-A case's fixture folder is copied into both run folders before running. Each run calls
-`claude -p` in its side's run folder with stream-json and hook events, project setting
-sources, strict MCP config, a $0.25 budget, a 180 s timeout, a generated `--session-id` and
-cleaned environment (`CLAUDE*` and `ORCA*` settings dropped except `CLAUDE_CONFIG_DIR`;
-`XDG_STATE_HOME` in the side folder, `XDG_RUNTIME_DIR` in `rt-b/` or `rt-c/` under the run
-root, `CLAUDE_CODE_TMPDIR` in `tmp/`; auto memory off; `PYTHONDONTWRITEBYTECODE=1`). Base
-and candidate alternate; events go to `<run root>/events/`.
+It copies any case fixture into both sides, then alternates base and candidate `claude -p`
+runs with an isolated environment, generated session ids, a 180 s timeout and a $0.25
+budget, writing events under the run root. Claude's temp files stay under the run root.
 
 ## Cases and verdict
 
@@ -49,25 +42,19 @@ in the table and `result.json`; any error marks "not judged (errored runs)" and 
 ## Thin-path findings
 
 - With `--no-session-persistence`, hook `transcript_path` does not exist, so hooks cannot
-  read the transcript. Runs keep sessions with a generated `--session-id`; the folders a
-  run writes and what the runner deletes are listed under Results and limits.
+  read the transcript. Runs keep sessions with a generated `--session-id`; what the runner
+  deletes outside the run root is listed under Results and limits.
 - Several user messages in `stream-json` input must be sent one per `result` event
   (messages written at once merge into one turn). This runner stays single-message and
   does not use `--resume`.
 
 ## Results and limits
 
-Results are written to `<run root>/result.json` and printed as a table. Inside the run root
-a run writes rendered config, fixture copies, backups, guard state in `<side>/state`,
-runtime files in `rt-b/` or `rt-c/`, Claude temp files in `tmp/`, and event logs; delete the
-run root by literal path.
-
-Outside the run root, a run writes Claude's session folders under `<claude config dir>`:
-`projects/<slug>` for each run folder, plus `session-env/<session id>/` and
-`file-history/<session id>/` for each run's generated session id, and any unredirected temp
-folder `/tmp/claude-<uid>/<slug>`. In `finally`, including on timeout, interrupt, SIGTERM or
-SIGHUP, the runner deletes all those folders and nothing else. It never
-runs a bootstrap script or installs into a live tool home. It covers Claude only, counts
-distinct files read with successful `Read` calls, needs 6 runs a side for a verdict, and
-reports mixed results as "unclear". The agent-model guard also accepts agents from the live
-`~/.claude/agents`.
+Results are written to `<run root>/result.json` and printed as a table. The run root is not
+removed; delete it by literal path when you are done. Outside the run
+root, a run writes Claude's session folders under `<claude config dir>`: `projects/<slug>`
+for each run folder, plus `session-env/<session id>/` and `file-history/<session id>/` for
+each run's generated session id. In `finally`, including on timeout, interrupt, SIGTERM or
+SIGHUP, the runner deletes those folders and nothing else. It never runs a bootstrap
+script or installs into a live tool home. It covers Claude only. The agent-model guard also
+accepts agents from the live `~/.claude/agents`.
