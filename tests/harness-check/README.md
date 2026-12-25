@@ -25,6 +25,9 @@ point to an existing script inside its source, fails with its name and step.
 It copies any case fixture into both sides, then alternates base and candidate `claude -p`
 runs with an isolated environment, generated session ids, a 180 s timeout and a $0.25
 budget, writing events under the run root. Claude's temp files stay under the run root.
+The runner writes the run's model as the helper model into each run folder's settings copy
+(`CLAUDE_CODE_SUBAGENT_MODEL`), so helpers stay on the test model, and a change to that one
+setting cannot be judged by the check.
 
 ## Cases and verdict
 

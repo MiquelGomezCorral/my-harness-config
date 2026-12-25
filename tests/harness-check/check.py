@@ -72,7 +72,7 @@ def run_asset(assets: Path, arguments: list[str], side: str, step: str) -> None:
     if completed.returncode:
         fail(side, step, (completed.stderr or completed.stdout).strip() or f"exit {completed.returncode}")
 
-def render(source: Path, side: str, run_dir: Path, backup_dir: Path) -> list[str]:
+def render(source: Path, side: str, run_dir: Path, backup_dir: Path, model: str) -> list[str]:
     assets = source / "config/bin/harness-assets.py"
     data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
     portable = data_home / "my-codex-config/external-skills"
@@ -89,6 +89,7 @@ def render(source: Path, side: str, run_dir: Path, backup_dir: Path) -> list[str
         "--ui-reminder", str(source / "config/bin/ui-open-reminder.py"), "--backup", backup], side, "merge-claude-settings")
     settings_data = json.loads(settings.read_text(encoding="utf-8"))
     settings_data["claudeMdExcludes"] = [str(claude_config_dir() / "CLAUDE.md")]
+    settings_data.setdefault("env", {})["CLAUDE_CODE_SUBAGENT_MODEL"] = model
     paths = []
     for groups in settings_data.get("hooks", {}).values():
         for hook in [item for group in groups for item in group.get("hooks", [])]:
@@ -308,12 +309,13 @@ def main() -> None:
     sources = {"base": base_source, "candidate": candidate}
     run_dirs = {"base": run_root / "base", "candidate": run_root / "candidate"}
     runtimes = {"base": run_root / "rt-b", "candidate": run_root / "rt-c"}
+    model = args.model or default_model()
     (run_root / "tmp").mkdir(mode=0o700)
     hooks_by_side: dict[str, list[str]] = {}
     for side in ("base", "candidate"):
         run_dirs[side].mkdir()
         runtimes[side].mkdir(mode=0o700)
-        hooks = render(sources[side], side, run_dirs[side], run_root / "backup" / side)
+        hooks = render(sources[side], side, run_dirs[side], run_root / "backup" / side, model)
         if not hooks or any(not Path(path).is_file() or not Path(path).resolve().is_relative_to(sources[side])
                             for path in hooks):
             fail(side, "hook paths", f"missing or outside {sources[side]}: {hooks}")
@@ -323,7 +325,6 @@ def main() -> None:
         print(f"{side} hook scripts: {', '.join(hooks_by_side[side])}")
     if args.runs == 0:
         return
-    model = args.model or default_model()
     events_dir = run_root / "events"
     events_dir.mkdir()
     payload = {"sources": {"base": {"commit": base_commit}, "candidate": {"path": str(candidate)}},
