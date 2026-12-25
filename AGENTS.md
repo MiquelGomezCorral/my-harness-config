@@ -9,9 +9,8 @@ that harness's native user policy file.
 These tracked files are existing project context. The human-facing agent also follows the
 global memory rules and loads `agents-memory`, and reads plans and artifacts from
 `agent-memory/` under the directory returned by
-`git rev-parse --path-format=absolute --git-common-dir`. Delegated agents receive needed
-context from that agent and report memory candidates back; they may run `memory search`
-and `memory context`, read-only, as the global policy says.
+`git rev-parse --path-format=absolute --git-common-dir`. Delegated agents report memory
+candidates back and otherwise follow the global memory policy.
 
 - `.agents/architecture.md` - harness layout and boundaries.
 - `.agents/conventions.md` - portability and security rules.

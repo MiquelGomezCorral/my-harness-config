@@ -50,7 +50,7 @@ delegated agents get the task context they need, may run `memory search` and
 the bar below, or `none`). Only the Git worker may search `agent-memory/plans/` for the
 plan behind its changes. Notes are saved only through `memory save`; never hand-write memory
 notes into the repository's `agent-memory/`, which keeps plans, artifacts and run state
-only; its old note files are frozen.
+only.
 - Before its first reply in a repository, the human-facing agent runs `memory context`;
 it prints the indexes on the path and the full `me/` notes. In an unmapped repository,
 `memory context` prints the `memory context --map <area>/<project>` command; run that

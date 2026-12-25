@@ -195,9 +195,8 @@ renderer calls still work.
 
 Shared product decision records live in each repository's `docs/decisions/`. Shared private
 memory is described by the global policy and `agents-memory`: the human-facing agent reads
-and saves notes there, while workers receive relevant task context, may run `memory search`
-and `memory context`, read-only, as the global policy says, and return memory suggestions to
-that agent. Plans, artifacts and run state stay
+and saves notes there, while workers receive relevant task context, report memory candidates
+back, and otherwise follow the global memory policy. Plans, artifacts and run state stay
 in each repository's `agent-memory/` under the Git common directory shared by linked
 worktrees. Existing tracked `.agents/` files remain in place. Planning assesses applicable
 records and includes exact proposed record/index changes for approval; after approval,

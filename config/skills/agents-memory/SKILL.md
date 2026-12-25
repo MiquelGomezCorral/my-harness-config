@@ -100,9 +100,7 @@ memory save <paths...> -m "<what changed>"
 ```
 
 `memory save` validates the note, commits only the named paths and pushes the memory
-repository when it has a remote. Commit or push nothing in any other repository unless explicitly asked; the
-policy's carve-out covers only this memory repository. Never use `memory save` on a path
-under `vault/`; the vault has its own Git repository.
+repository when it has a remote.
 
 The user may edit notes by hand in any editor. Do not revert or overwrite their edits. When
 `memory check` lists uncommitted changes, save the user's edits with
@@ -140,8 +138,6 @@ global policy requires; plain grep of the repository's frozen `known-errors.md` 
 
 ## Check
 
-Run `memory check` after saving and before reporting. It exits 1 on missing or invalid
-metadata, bad front matter, broken relative links, credential-shaped text, uncommitted
-changes, unpushed commits, and files tracked under `vault/`; it warns when a note exceeds
-300 lines or `me/` exceeds 8 KB. Fix errors, save the note again and report what remains.
-`memory --help` gives the same commands in short form.
+`memory check` validates the whole memory and lists uncommitted and unpushed work; run it
+after saving, fix what your save caused and report the rest. `memory --help` gives the same
+commands in short form.

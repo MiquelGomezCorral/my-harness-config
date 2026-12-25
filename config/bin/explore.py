@@ -9,6 +9,7 @@ call carries the global policy and the current repository's AGENTS.md in its sys
 """
 
 import argparse
+import os
 import pathlib
 import re
 import subprocess
@@ -133,10 +134,15 @@ def main() -> None:
 
     paths = ", ".join(args.paths) or "none"
     root, memory = repository_context()
+    shared_home = os.environ.get("AGENT_MEMORY_HOME") or "~/knowledge"
+    shared = pathlib.Path(shared_home).expanduser()
+    shared_line = (
+        f"\nShared memory for error or task lookups: {shared}" if shared.is_dir() else ""
+    )
     prompt = (
         f"Question: {args.question}\n"
         f"Paths (hints, not limits): {paths}\n"
-        f"Agent memory for the error lookup: {memory}"
+        f"Agent memory for the error lookup: {memory}{shared_line}"
     )
     system = system_prompt(root)
     for candidate in explorer_candidates(CATALOG):

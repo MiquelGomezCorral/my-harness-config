@@ -46,8 +46,8 @@ remain pending separate authorization.
   tests and the regression; push once after acceptance.
 - **Must not:** present, push, or open a PR between slices; continue past a red check, a
   blocking finding, or missing evidence; present a feedback fix that skipped cleanup; fold a
-  fix into a pushed commit or without asking; or save `final-only` as a preference in shared
-  memory under the global memory policy.
+  fix into a pushed commit or without asking; or save `final-only` as a preference in
+  memory.
 
 ## Interrupted slice with mixed findings
 

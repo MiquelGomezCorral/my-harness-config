@@ -8,9 +8,7 @@ ask your parent (the root asks the user); the human-facing agent records the ans
 
 Preserve existing repository instructions, `.agents/` files, and shared product decision
 records. Only the human-facing agent uses `agents-memory` and writes memory; workers
-receive relevant task context from that agent, may run `memory search` and `memory
-context`, read-only, as the global policy says, and end each report with `Memory candidates:`
-or `none`.
+report memory candidates back and otherwise follow the global memory policy.
 
 ## Repository memory
 
