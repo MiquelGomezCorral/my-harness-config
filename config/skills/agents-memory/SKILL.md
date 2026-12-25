@@ -72,7 +72,9 @@ a search might use, comma-separated, including English and Spanish counterparts.
 keys such as `source` stay as they are. `memory save` sets `date` to today when the body
 changes. Use relative Markdown links.
 
-Read a note before changing it. When a note's body changes while its title, description and
+Read a note before changing it. Before you rewrite a description, copy into the body, in the
+same words, any fact or advice that only it holds, with its reason or purpose.
+When a note's body changes while its title, description and
 keywords do not, `memory save` refuses and prints the current metadata. Re-read it; update
 the metadata if it is no longer true, or pass `--meta-checked` only after re-reading and
 confirming all three still describe the note.
