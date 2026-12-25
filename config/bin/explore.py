@@ -134,7 +134,7 @@ def main() -> None:
 
     paths = ", ".join(args.paths) or "none"
     root, memory = repository_context()
-    shared_home = os.environ.get("AGENT_MEMORY_HOME") or "~/knowledge"
+    shared_home = os.environ.get("AGENT_MEMORY_HOME") or "~/Knowledge"
     shared = pathlib.Path(shared_home).expanduser()
     shared_line = (
         f"\nShared memory for error or task lookups: {shared}" if shared.is_dir() else ""

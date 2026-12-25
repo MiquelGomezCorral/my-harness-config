@@ -27,7 +27,7 @@ PRUNE_AFTER = 7 * 24 * 3600
 READ_BUDGET = 3
 STATE_DIR = pathlib.Path(os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state") / "agent-guard"
 SKILLS_DIR = pathlib.Path(os.environ.get("CLAUDE_CONFIG_DIR") or pathlib.Path.home() / ".claude") / "skills"
-MEMORY_ROOT = os.path.realpath(os.path.expanduser(os.environ.get("AGENT_MEMORY_HOME") or "~/knowledge"))
+MEMORY_ROOT = os.path.realpath(os.path.expanduser(os.environ.get("AGENT_MEMORY_HOME") or "~/Knowledge"))
 GUARD_COMMANDS = {
     "agent-guard unlock reads": ("unlock", "reads"),
     "agent-guard unlock browser": ("unlock", "browser"),

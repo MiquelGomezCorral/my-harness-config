@@ -10,7 +10,7 @@ Delegates may run `memory search` and `memory context` read-only and end their r
 `Memory candidates:` for the human-facing agent to assess. The Git worker may also search
 `plans/` for the plan behind its changes, as the `git` skill describes.
 
-One private Git repository at `AGENT_MEMORY_HOME` (default `~/knowledge`) holds the shared
+One private Git repository at `AGENT_MEMORY_HOME` (default `~/Knowledge`) holds the shared
 memory. Both the user and agents write it; the human-facing agent saves notes through
 `memory save`. The Obsidian vault is linked inside it. Notes from different levels and
 agents live side by side.
@@ -18,7 +18,7 @@ agents live side by side.
 ## Levels
 
 ```text
-~/knowledge/
+~/Knowledge/
   me/                                      user rules; `memory context` prints every note
   areas/<area>/projects/<project>/         whole project: rules, product wants, failures, workflow
     worktrees/<name>/                      notes for one worktree only

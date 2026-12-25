@@ -41,7 +41,7 @@ together with this policy, even when its harness has its own instruction file su
 - Planning, research, audit, and review stay read-only until implementation is authorized.
 A planning probe may add new files in the repository, never edit existing ones, and use no
 paid service; it still counts as planning.
-- The shared private memory at `AGENT_MEMORY_HOME` (default `~/knowledge`) holds notes in
+- The shared private memory at `AGENT_MEMORY_HOME` (default `~/Knowledge`) holds notes in
 one Git repository outside project repositories; the `agents-memory` skill explains its
 levels, note format, saving, search and check. For repository work, only the human-facing
 agent loads `agents-memory`, writes memory, and reads relevant existing repository context;

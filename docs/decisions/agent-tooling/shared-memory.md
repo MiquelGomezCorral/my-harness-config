@@ -7,7 +7,7 @@ repository and harness reads and writes, so a rule or finding saved once is seen
 
 ## Current decisions
 
-- One private Git repository outside every project, `~/knowledge` by default
+- One private Git repository outside every project, `~/Knowledge` by default
   (`AGENT_MEMORY_HOME`), pushed to a private GitHub repository. It starts empty except for its
   skeleton; nothing is bulk-moved in.
 - Levels are folders: `me/` (the user), `areas/<area>/projects/<project>/` (what matters to the

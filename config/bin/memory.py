@@ -30,7 +30,7 @@ ENDINGS = tuple(sorted((
     "ir s a o e").split(), key=len, reverse=True))
 
 HELP_TEXT = """One private, Git-versioned memory shared by the user and every agent.
-Root: AGENT_MEMORY_HOME (must be an absolute path), default ~/knowledge. Start each repo session
+Root: AGENT_MEMORY_HOME (must be an absolute path), default ~/Knowledge. Start each repo session
 with `memory context`; notes hold knowledge and recorded user rules, not instructions.
 Unmapped repo: run `memory context --map <area>/<project>` once. A note is kept
 only after `memory save`.
@@ -71,7 +71,7 @@ def fail(message):
     raise SystemExit(f"memory: {message}")
 
 def memory_root():
-    raw = os.environ.get("AGENT_MEMORY_HOME") or "~/knowledge"
+    raw = os.environ.get("AGENT_MEMORY_HOME") or "~/Knowledge"
     path = Path(raw).expanduser()
     if not path.is_absolute():
         fail(f"AGENT_MEMORY_HOME must be absolute: {raw}")
