@@ -83,7 +83,7 @@ context conflicts or a non-Git action's bounds are missing.
    3. The discovery page, when there is something to decide.
    4. The slice-gate question after the human accepts the candidate, before `$review-plan`,
       when the wave has two or more slices.
-   Say in one line which steps you skipped and why.
+   In your reply to the human, say in one line which steps you skipped and why.
 
    Initialize progress at intake. Mark `first-draft.grill-me`, `first-draft.investigate`,
    `first-draft.independent-proposal`, `first-draft.live-validation`, and

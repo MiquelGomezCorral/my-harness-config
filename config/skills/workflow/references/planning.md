@@ -35,8 +35,9 @@ approval.
 
 Run these in order. Brief and full mode use the same conditions: brief mode may shorten a step,
 never skip one that applies. Mark each step done when it ends, or `skipped` with its reason:
-`progress.mjs update --run <id> --skipped <step> --note "<reason>"`. Say in one line which
-steps were skipped and why; the human can overrule. A plan amendment keeps every step.
+`progress.mjs update --run <id> --skipped <step> --note "<reason>"`. In the reply to the human,
+say in one line which steps were skipped and why; the human can overrule. A plan amendment
+keeps every step.
 
 Every question in these steps ends with a user answer. An answer the user already gave in
 the request counts: list it under `Confirmed` in the next ledger update so the user can
