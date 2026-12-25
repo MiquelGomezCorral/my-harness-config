@@ -706,7 +706,7 @@ cases = [
     ("fable", "Catalog role: adversarial", "", {}, False),
     ("fable", "Catalog role: coder", "", {}, True),
     ("opus", "no role line", "", {}, True),
-    ("opus", "Catalog role: coder", "", {"AGENT_MODEL_GUARD": "off"}, False),
+    ("opus", "no role line", "", {"AGENT_MODEL_GUARD": "off"}, False),
     ("", "", "", {"HOME": home}, True),
     ("", "", "Plan", {"HOME": home}, True),
     ("", "", "coder", {"HOME": home}, False),
