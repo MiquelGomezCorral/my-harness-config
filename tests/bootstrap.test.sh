@@ -341,7 +341,7 @@ fi
 grep -q 'BEGIN my-harness-config policy' "$CODEX_TARGET/AGENTS.md"
 grep -q 'User Codex instructions' "$CODEX_TARGET/AGENTS.md"
 grep -q 'Security Rules' "$CODEX_TARGET/AGENTS.md"
-if grep -Fq 'coordinating helper to three distinct files' "$CODEX_TARGET/AGENTS.md"; then
+if grep -Fq 'agent-guard unlock reads|browser [N|all]' "$CODEX_TARGET/AGENTS.md"; then
   printf 'Codex AGENTS.md must not carry the Claude-only policy add-on.\n' >&2
   exit 1
 fi
@@ -603,7 +603,7 @@ HOME="$CLAUDE_HOME" CLAUDE_CONFIG_DIR="$CLAUDE_HOME/.claude" BACKUP_ROOT="$TEST_
 [[ "$(find "$CLAUDE_HOME/.claude/agents" -maxdepth 1 -type f -name '*.md' | wc -l)" -eq 14 ]]
 grep -q 'User Claude notes' "$CLAUDE_HOME/.claude/CLAUDE.md"
 grep -q 'BEGIN my-harness-config policy' "$CLAUDE_HOME/.claude/CLAUDE.md"
-grep -Fq 'coordinating helper to three distinct files' "$CLAUDE_HOME/.claude/CLAUDE.md"
+grep -Fq 'agent-guard unlock reads|browser [N|all]' "$CLAUDE_HOME/.claude/CLAUDE.md"
 python3 - "$CLAUDE_HOME/.claude/skills" <<'PY'
 import pathlib
 import re
@@ -821,10 +821,7 @@ three_then_denied("coordinator", coordinator, "coordinator")
 # A helper with no role line is capped even when the main transcript says coder.
 helper_main = new_session("helper", "Catalog role: coder", "helper-1")
 helper = project / "helper" / "subagents" / "agent-h1.jsonl"
-write_jsonl(helper, [
-    {"type": "user", "isMeta": True, "message": {"content": "Catalog role: coder"}},
-    {"type": "user", "message": {"content": "Do the work."}},
-])
+write_jsonl(helper, [{"type": "user", "message": {"content": "Do the work."}}])
 three_then_denied("helper", helper_main, "helper", agent_id="h1")
 
 # A helper whose own first message has role coder reads freely even when its parent has no role line.
@@ -859,31 +856,23 @@ for index in range(3):
 denied = [read("timed", timed, f"timed-3-{index}.txt") for index in (3, 4)]
 assert all(denied) and "lift ended" in denied[0], denied
 
-# Reports, tool results, meta peers and compact summaries do not advance a lift; a chat-only typed message does.
+# Typed chat messages count even without a hook call between them; reports, tool results, meta peers
+# and compact summaries do not advance a lift, which ends on the third typed message.
 raw = new_session("typed", "Read files.", "typed-1")
-receipt = guard("typed", raw, "unlock", "reads", "1")
+receipt = guard("typed", raw, "unlock", "reads", "3")
 assert receipt and "unlocked reads" in receipt, receipt
+add_message(raw, "typed-2")
+add_message(raw, "typed-3")
 add_record(raw, {"type": "user", "promptId": "report", "origin": {"kind": "task-notification"}, "message": {"content": "report"}})
 add_record(raw, {"type": "user", "promptId": "tool", "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "ok"}]}})
 add_record(raw, {"type": "user", "isMeta": True, "promptId": "peer", "origin": {"kind": "peer"}, "message": {"content": "peer"}})
 add_record(raw, {"type": "user", "isCompactSummary": True, "promptId": "compact", "message": {"content": "summary"}})
 for index in range(5):
     assert read("typed", raw, f"typed-{index}.txt") is None
-add_message(raw, "chat")
+add_message(raw, "typed-4")
 for index in range(3):
-    assert read("typed", raw, f"typed-after-chat-{index}.txt") is None
-reason = read("typed", raw, "typed-after-chat-3.txt")
-assert reason and "Read budget" in reason and "lift ended" in reason, reason
-
-# A chat-only typed message between two hook calls counts even though no hook runs for it.
-chat = new_session("chat-only", "Read files.", "chat-1")
-receipt = guard("chat-only", chat, "unlock", "reads", "2")
-assert receipt and "unlocked reads" in receipt, receipt
-add_message(chat, "chat-2")
-add_message(chat, "chat-3")
-for index in range(3):
-    assert read("chat-only", chat, f"chat-{index}.txt") is None
-reason = read("chat-only", chat, "chat-3.txt")
+    assert read("typed", raw, f"typed-4-{index}.txt") is None
+reason = read("typed", raw, "typed-4-3.txt")
 assert reason and "Read budget" in reason and "lift ended" in reason, reason
 
 # A session lift survives more than three messages until a lock restores the budget.
@@ -908,16 +897,14 @@ assert receipt and "Usage:" in receipt and "\n" not in receipt, receipt
 assert not (state / "agent-guard" / "refused.json").exists()
 three_then_denied("refused", refused, "refused")
 
-# Browser work is denied for the main agent and names the handoff.
+# Browser work is denied and names the handoff; the real subprocess also checks the entry point calls main().
 browser = new_session("browser", "Open a page.", "browser-1")
-reason = hook("browser", browser, "Bash", {"command": "playwright open https://example.com"})
-assert reason and "Browser and desktop" in reason and "computer-controller" in reason, reason
-
-# A real subprocess run must also deny, so the hook's entry point must call main().
 payload = {"session_id": "browser", "transcript_path": str(browser), "cwd": str(cwd),
            "tool_name": "Bash", "tool_input": {"command": "playwright open https://example.com"}}
 out = subprocess.run(["python3", script], input=json.dumps(payload), text=True, capture_output=True, check=True).stdout
-assert json.loads(out)["hookSpecificOutput"]["permissionDecision"] == "deny", out
+decision = json.loads(out)["hookSpecificOutput"]
+reason = decision["permissionDecisionReason"]
+assert decision["permissionDecision"] == "deny" and "Browser and desktop" in reason and "computer-controller" in reason, out
 PY
 
 # A user's own searxng server survives.

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: hold the human-facing main session, coordinating helpers and no-role helpers to three files per message and no browser tools.
+"""PreToolUse hook: hold sessions to three files per message and no browser tools unless their role frees them.
 
 A first message with a `Catalog role:` line other than `sub_orchestrator` is free, whether main agent
 or helper; no role line or `sub_orchestrator` is held. A helper reads its own `subagents/agent-<id>.jsonl`.
-`agent-guard unlock reads|browser [N|all]` lifts one for the user's next N typed messages (3 by default)
-or the whole session, only on the user's explicit words; `agent-guard lock` restores it; the command
-denies itself as the receipt. Set AGENT_GUARD=off to skip; any read error allows the call.
+`agent-guard unlock reads|browser [N|all]` lifts one for the user's next N typed messages, counting the
+unlock's own message as number 1, or the whole session, only on the user's explicit words; `agent-guard lock`
+restores it; the command denies itself as the receipt. Set AGENT_GUARD=off to skip; any read error allows the call.
 """
 
 import fcntl
@@ -24,13 +24,16 @@ CHUNK = 256 * 1024
 PRUNE_AFTER = 7 * 24 * 3600
 READ_BUDGET = 3
 DEFAULT_LIFT = 3
+MAX_LIFT = 20
 STATE_DIR = pathlib.Path(os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state") / "agent-guard"
 SKILLS_DIR = pathlib.Path(os.environ.get("CLAUDE_CONFIG_DIR") or pathlib.Path.home() / ".claude") / "skills"
 GUARD_KINDS = {"reads", "browser"}
+RECEIPT = "No agent-guard binary exists; this denial is the receipt."
 USAGE = (
-    "Usage: agent-guard unlock reads|browser [1-20|all] or agent-guard lock reads|browser. "
-    "No agent-guard binary exists; this denial is the receipt."
+    f"Usage: agent-guard unlock reads|browser [1-{MAX_LIFT}|all] or agent-guard lock reads|browser. "
+    + RECEIPT
 )
+GUARD_COMMAND = re.compile(r"(unlock|lock) (reads|browser)(?: (all|[0-9]+))?")
 BROWSER_TOOLS = (
     "mcp__claude-in-chrome__",
     "mcp__Claude_Browser__",
@@ -84,15 +87,16 @@ BROWSER_LIB = re.compile(
     r"|(?m:^)[ \t]*(?:from|import)\s+(?:playwright|puppeteer)\b"  # Python's unquoted import, at a line start so prose does not match
     r"|\b(?:chromium|firefox|webkit)\.launch"
 )
+# Twin of the role parse in config/bin/agent-model-guard.py; keep both regexes in step.
 ROLE_PLAIN = re.compile(r"(?im)^[^\S\r\n]*(?:\*\*)?Catalog role(?:\*\*)?:(?:[^\S\r\n]|\*)*(\S*)")
 ROLE_ANCHORED = re.compile(r"(?im)^(?:[^\S\r\n]|[*>#-])*Catalog role[*`]*:(?:[^\S\r\n]|\*)*(\S*)")
+HELD = "the human-facing main session, coordinating helpers and no-role helpers"
 LIFT_RULE = (
-    "for a few of the user's messages (3 unless the user gives a number), or the whole session "
+    f"for a few of the user's messages ({DEFAULT_LIFT} unless the user gives a number), or the whole session "
     "when the user says so; only on the user's explicit words."
 )
 BROWSER_REASON = (
-    "Browser and desktop tools are blocked in the human-facing main session, coordinating helpers "
-    "and no-role helpers. Hand the task to a computer-controller helper. "
+    f"Browser and desktop tools are blocked in {HELD}. Hand the task to a computer-controller helper. "
     "`agent-guard unlock browser` lifts the block " + LIFT_RULE
 )
 
@@ -108,7 +112,7 @@ def main() -> None:
     command = str(tool_input.get("command") or "").strip() if payload.get("tool_name") == "Bash" else ""
     words = command.split()
     if words and words[0] == "agent-guard":
-        reason = guard_command(session_id, words[1:], prompt_id, main_transcript)
+        reason = guard_command(session_id, words[1:], main_transcript)
     else:
         if not capped(payload, main_transcript):
             return
@@ -130,21 +134,23 @@ def capped(payload: dict, main_transcript: pathlib.Path) -> bool:
     return role_capped(first_user_text(path))
 
 
+def content_of(record: dict):
+    """Return a record's message content, or None."""
+    message = record.get("message")
+    return message.get("content") if isinstance(message, dict) else None
+
+
 def first_user_text(path: pathlib.Path) -> str:
     """Return the text of the first non-meta user record, or '' when none exists."""
     with path.open("rb") as file:
-        for line in file:
-            record = parse_record(line)
-            if record.get("type") != "user" or record.get("isMeta"):
-                continue
-            message = record.get("message")
-            content = message.get("content") if isinstance(message, dict) else None
-            if isinstance(content, str):
-                return content
-            if isinstance(content, list):
-                return "\n".join(str(block.get("text") or "") for block in content
-                                 if isinstance(block, dict) and block.get("type") == "text")
-            return ""
+        record = next((item for item in map(parse_record, file)
+                       if item.get("type") == "user" and not item.get("isMeta")), {})
+    content = content_of(record)
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(str(block.get("text") or "") for block in content
+                         if isinstance(block, dict) and block.get("type") == "text")
     return ""
 
 
@@ -155,24 +161,23 @@ def role_capped(prompt: str) -> bool:
     return not role or role == "sub_orchestrator"
 
 
-def guard_command(session_id: str, args: list[str], prompt_id: str, transcript: pathlib.Path) -> str:
+def guard_command(session_id: str, args: list[str], transcript: pathlib.Path) -> str:
     """Validate and apply an agent-guard command, returning its denial receipt or the usage line."""
-    if len(args) not in (2, 3) or args[0] not in {"unlock", "lock"} or args[1] not in GUARD_KINDS:
+    match = GUARD_COMMAND.fullmatch(" ".join(args))
+    if not match:
         return USAGE
-    verb, kind = args[0], args[1]
+    verb, kind, value = match.groups()
     limit: int | None = None
-    if verb == "lock":
-        if len(args) != 2:
-            return USAGE
-    elif len(args) == 2:
-        limit = DEFAULT_LIFT
-    elif args[2] == "all":
-        limit = None
-    elif args[2].isascii() and args[2].isdigit() and 1 <= int(args[2]) <= 20:
-        limit = int(args[2])
-    else:
+    if verb == "unlock":
+        if value is None:
+            limit = DEFAULT_LIFT
+        elif value != "all":
+            limit = int(value)
+            if not 0 < limit <= MAX_LIFT:
+                return USAGE
+    elif value is not None:
         return USAGE
-    return with_state(session_id, lambda state: set_guard(state, prompt_id, verb, kind, limit, transcript))
+    return with_state(session_id, lambda state: set_guard(state, verb, kind, limit, transcript))
 
 
 def decide(payload: dict, state: dict, prompt_id: str, transcript: pathlib.Path) -> str | None:
@@ -205,8 +210,7 @@ def read_reason(files: list[str], new_count: int, lift_ended: bool) -> str:
     already = ", ".join(files) or "none"
     noun = "file" if new_count == 1 else "files"
     return (
-        f"Read budget: {READ_BUDGET} distinct files per human message in the human-facing main session, "
-        "coordinating helpers and no-role helpers. "
+        f"Read budget: {READ_BUDGET} distinct files per human message in {HELD}. "
         f"Already read: {already}; this call opens {new_count} new {noun}. "
         "Use `explore \"<question>\" [paths]` for the rest. "
         f"`agent-guard unlock reads` lifts the budget {LIFT_RULE}"
@@ -214,28 +218,32 @@ def read_reason(files: list[str], new_count: int, lift_ended: bool) -> str:
     )
 
 
-def set_guard(state: dict, prompt_id: str, verb: str, kind: str, limit: int | None, transcript: pathlib.Path) -> str:
+def set_guard(state: dict, verb: str, kind: str, limit: int | None, transcript: pathlib.Path) -> str:
     """Lift or lock one kind for a timed number of typed messages or the session; return the receipt."""
-    new_prompt(state, prompt_id or state.get("prompt_id", ""))
-    expire_lifts(state, transcript)
+    ensure_state(state)
     unlocked, ended = state["unlocked"], state["ended"]
     if kind in ended:
         ended.remove(kind)
     if verb == "unlock":
         unlocked[kind] = None if limit is None else {"limit": limit, "since": newest(transcript, typed_of)}
         until = "the session" if limit is None else f"{limit} typed user messages"
-        return f"agent-guard: unlocked {kind} for {until}. No agent-guard binary exists; this denial is the receipt."
+        return f"agent-guard: unlocked {kind} for {until}. {RECEIPT}"
     unlocked.pop(kind, None)
-    return f"agent-guard: locked {kind} again. No agent-guard binary exists; this denial is the receipt."
+    return f"agent-guard: locked {kind} again. {RECEIPT}"
 
 
-def new_prompt(state: dict, prompt_id: str) -> None:
-    """Forget an earlier message's files and convert old session lifts to the map form."""
+def ensure_state(state: dict) -> None:
+    """Fill missing fields and convert old session lifts to the map form."""
     state.setdefault("files", [])
     state.setdefault("unlocked", {})
     state.setdefault("ended", [])
     if isinstance(state["unlocked"], list):
         state["unlocked"] = dict.fromkeys(state["unlocked"])
+
+
+def new_prompt(state: dict, prompt_id: str) -> None:
+    """Start a new prompt, forgetting the earlier files and ended lifts."""
+    ensure_state(state)
     if state.get("prompt_id") == prompt_id:
         return
     state.update(prompt_id=prompt_id, files=[], ended=[])
@@ -315,8 +323,7 @@ def typed_of(record: dict) -> str:
     origin = record.get("origin")
     if origin is not None and not (isinstance(origin, dict) and origin.get("kind") == "human"):
         return ""
-    message = record.get("message")
-    content = message.get("content") if isinstance(message, dict) else None
+    content = content_of(record)
     if isinstance(content, list) and any(isinstance(block, dict) and block.get("type") == "tool_result" for block in content):
         return ""
     return str(record.get("promptId") or "")
@@ -324,18 +331,17 @@ def typed_of(record: dict) -> str:
 
 def typed_since(path: pathlib.Path, since: str, limit: int) -> int:
     """Count distinct typed message ids newer than `since`, stopping at it or at `limit`."""
-    seen, count = set(), 0
+    seen = set()
     for record in records_backwards(path):
         prompt_id = typed_of(record)
-        if not prompt_id or prompt_id in seen:
+        if not prompt_id:
             continue
         if prompt_id == since:
             break
         seen.add(prompt_id)
-        count += 1
-        if count >= limit:
+        if len(seen) >= limit:
             break
-    return count
+    return len(seen)
 
 
 def expire_lifts(state: dict, transcript: pathlib.Path) -> None:
@@ -345,8 +351,7 @@ def expire_lifts(state: dict, transcript: pathlib.Path) -> None:
             continue
         if typed_since(transcript, lift["since"], lift["limit"]) >= lift["limit"]:
             del state["unlocked"][kind]
-            if kind not in state["ended"]:
-                state["ended"].append(kind)
+            state["ended"].append(kind)
 
 
 def scan_bash(command: str, cwd: str) -> tuple[bool, list[str]]:

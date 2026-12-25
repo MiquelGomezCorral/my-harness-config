@@ -1,6 +1,5 @@
 # Claude Code only
 
-- A hook holds the main agent and coordinating helper to three distinct files read per human message; `agent-guard unlock reads` lifts it for a few of the user's messages (3 unless the user gives a number), or the whole session when the user says so, and only on the user's explicit words; `agent-guard lock reads` restores it.
-- A helper's reads count against the same three-file budget as the main agent or a coordinating helper for that human message; a session, helper or main, is free only with a `Catalog role:` line other than `sub_orchestrator`, and one with no role line is held for reads.
+- Hooks hold the human-facing main session, coordinating helpers, and helpers with no role line to three distinct files read per human message and browser or desktop work handed to `computer-controller`; a helper's reads count on the same budget, and any other helper role is exempt.
+- `agent-guard unlock reads|browser [N|all]` lifts one for 3 of the user's messages by default (or `all` for the session), only on the user's explicit words; `agent-guard lock ...` restores it.
 - Never `rm -r` a shell variable or a `$(...)` result; delete a temp folder by its literal path in its own command, or leave it in the scratchpad. Claude Code prompts the user for such removals even in bypass mode.
-- A hook enforces the handoff of browser and desktop work to `computer-controller` for the main agent and coordinating helper, and holds a session with no role line for the browser too; `agent-guard unlock browser` lifts it for a few of the user's messages (3 unless the user gives a number), or the whole session when the user says so, and only on the user's explicit words; `agent-guard lock browser` restores it.
