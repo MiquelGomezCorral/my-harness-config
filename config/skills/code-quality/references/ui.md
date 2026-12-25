@@ -13,8 +13,10 @@ rendered page. The bootstrap installs it globally.
 > **Must, on every UI change.** Size its UI impact and run that level's checks on the running
 > app before saying done (Inspect the running app). Check the main language, then every other
 > shipped language. A state change moves nothing outside the changed part. Elements of one kind
-> share size. Report numbers and what you did not check. Before you write or change HTML, CSS
-> or browser-side JS, search Modern Web Guidance; its section below says when you may skip it.
+> share size. Report numbers and what you did not check. Before saying done, go through
+> [`ui-recurring-misses.md`](ui-recurring-misses.md) as that file says, and report its one line.
+> Before you write or change HTML, CSS or browser-side JS, search Modern Web Guidance; its section
+> below says when you may skip it.
 
 ## Modern Web Guidance
 
@@ -386,8 +388,8 @@ delivered screen itself. An app that will not start means blocked, not done.
 - **A human eye** still decides whether the hierarchy reads, the screen fits the task and
   brand, and the copy reads well in each language. At noticeable and big the human looks at the
   end: the builder's final report (inside a workflow, the slice's result gate) shows the changed
-  screens' screenshots, the last checker block whole and the skeptical reviewer's verdict and
-  findings, and asks the user to look.
+  screens' screenshots, the skeptical reviewer's verdict and findings, then one plain line on what
+  the checker found, what was fixed and what is still open, and asks the user to look.
 
 ## Set up once per project
 

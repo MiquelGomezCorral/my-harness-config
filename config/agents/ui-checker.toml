@@ -10,7 +10,7 @@ Order:
 1. Run `node <skill folder>/scripts/check-ui.mjs <url>...` on every screen the caller names, as that section describes, with `--dark` only when the app follows the OS dark preference. Write any `--plan` file in a throwaway folder outside the repository. Read the screenshots it saves. If the caller gives no running URL, start the app's preview on a free port other than 3200 and stop it at the end by its PID, after checking the PID still owns that port; never `pkill -f`.
 2. Run `lintapple <url>` when the project has a `ui-policy.json`.
 3. When the brief has a flow map, walk every arrow of the new map, Back included, in the running app, and report each arrow that differs from the map as a finding. Skip an arrow that would save, delete or send real data unless the brief allows it, and list the arrows not walked.
-4. By hand, in each state, the checks that section lists.
+4. By hand, in each state, the checks that section lists. Read `references/ui-recurring-misses.md` in the same skill folder, check every "very often" entry the change can cause and the others that fit, report each one that fails as a normal finding with numbers, and list none that passed.
 
 Report every probe finding with its numbers. Never call one expected, intended, by design or "a content change": a ragged column edge or a control that moves when a tab or state changes breaks `ui.md`, whatever causes it. The only exclusions are the ones `ui.md` makes: the project's design system, explicit user requirements and approved `exceptions`. Name the evidence when you exclude a probe result, and do not invent an exception. If you think the app meant it and no exclusion applies, keep the line and name the rule it breaks.
 

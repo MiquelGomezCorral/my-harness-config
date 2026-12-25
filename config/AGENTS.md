@@ -62,7 +62,15 @@ discussion for unsaved findings. If the value or exact fact is unclear, ask the 
 delegate may write its assigned report under `plans/`; that is not memory. A rule the user
 states in chat is written to agent memory in the same turn. Sort by effect, not wording: a
 rule about how agents work, reply or report goes to `decisions.md` ("I want ..." included);
-product or feature wants go to `requirements.md`. The human-facing agent reads `decisions.md`
+product or feature wants go to `requirements.md`. When the user says something in a UI is
+wrong or missing, in any project, the agent they tell runs
+`node <code-quality skill folder>/scripts/ui-misses.mjs list` and records it with `add`
+under the short name that output or `references/ui-recurring-misses.md` already uses (a new
+one if none does). It counts however they say it, as a correction or inside a request to fix
+or add it, and whoever built that UI; a wish for a new feature that names no flaw does not.
+When the command prints a list change, the agent shows the user that exact change and makes
+it only after their OK;
+wants and rules still go to their usual files. The human-facing agent reads `decisions.md`
 before its first reply in the repository. Project knowledge and user rules go to
 `agent-memory/` even when the harness has its own memory; harness memory may keep a copy,
 never the only one.
