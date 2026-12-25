@@ -44,8 +44,11 @@ slices with inspectable verification and explicit human authority across project
   writer at a time, and the next slice starts from the preceding accepted PR head only after
   its reviews, CI, and human gates pass; an unmerged parent is a valid starting point. A
   `final-only` wave follows the shipping layout its plan approved (workflow stages 7-9).
-- Planning always runs three steps, in brief and full mode alike: a grill-me with investigation,
-  "how and who live validates it", and whether each slice needs the human's thumbs up. A wave
+- Planning steps are picked by context, in brief and full mode alike. Always: "how and who live
+  validates it", wave approval before any coding, and the result gate. By context: the grill-me,
+  the code-blind proposal, the discovery page, and whether each slice needs the human's thumbs
+  up. The agent names each step it skips and why, and the human can overrule. A plan amendment
+  keeps every step. A wave
   may choose `final-only`: the human accepts every slice at one final gate before any push. The
   choice lives only in that wave's plan, never as a standing preference.
 - Live application testing and live tool preflight require explicit, bounded authorization.
@@ -223,6 +226,11 @@ diagram comprehension remains Review-only.
 
 ## History
 
+- 2026-12-25: The user asked for planning steps "picked smartly rather than fixed": the grill-me,
+  the code-blind proposal and the discovery page run only when there is something to decide, and
+  the agent names what it skipped. Approval before coding, the live-validation question and the
+  result gate always stay. A skipped discovery page means there is no discovery gate; every gate
+  that does happen still gets its page.
 - 2026-11-09: Coding loops could run many rounds fixing every P2/P3 and patching fixes on top of
   fixes. After comparing Google's elephant-goldfish review loop, the user capped P2/P3 fixes at
   two rounds and made agents tell an old bug from one the last fix caused, which gets that fix
