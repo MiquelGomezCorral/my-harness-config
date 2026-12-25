@@ -31,22 +31,39 @@ never skips explicit wave approval or lowers the plan's review preset (`full` by
 the coding loop sizes each round from it), and an answer to the depth question is never an
 approval.
 
-## Run the Mandatory Steps
+## Run the Planning Steps
 
-Every wave runs these three steps in this order, in brief and full mode alike; brief mode
-may shorten everything else, never these. Mark each step done when it ends.
+Each step below says when it applies, in brief and full mode alike; brief mode may shorten any
+step but never skips an always-run step. Mark each always-run step done when it ends. Mark a
+by-context step done or skipped when it ends. Say in one line which steps were skipped and why,
+and mark each skipped step `skipped` with that reason in the progress record:
+`progress.mjs update --run <id> --skipped <step> --note "<reason>"`. The human can overrule a
+skip. A plan amendment keeps every step.
 
 Every question in these steps ends with a user answer. An answer the user already gave in
 the request counts: list it under `Confirmed` in the next ledger update so the user can
 correct it, and do not ask it again. Ask whatever is missing or vague.
 
-1. **Grill me + investigate** (`first-draft.grill-me`, `first-draft.investigate`,
-   `first-draft.independent-proposal`): run `grill-me` on the request before proposing
-   anything. Then investigate as the [first draft](first-draft.md) describes, always
-   including the independent proposal.
-2. **How and who live validates it?** (`first-draft.live-validation`): resolve the
-   [live-test questions](#define-the-live-test).
-3. **Thumbs up on each slice?** (`challenge-approve.slice-gates`): resolve the
+Always run:
+
+- **Investigate** (`first-draft.investigate`): as the [first draft](first-draft.md) describes.
+- **How and who live validates it?** (`first-draft.live-validation`): resolve the
+  [live-test questions](#define-the-live-test).
+- **Wave approval** before any coding, and the **result gate** (gate 3, [present to
+  human](present-to-human.md)).
+
+Run by context:
+
+1. **Grill me** (`first-draft.grill-me`): run `grill-me` on the request before proposing
+   anything. Skip it when the request leaves no real choice.
+2. **Independent proposal** (`first-draft.independent-proposal`): a worker writes the
+   code-blind proposal through `super-agent`. Run it when the design is open or crosses a
+   boundary.
+3. **Discovery page** (gate 1; no progress step of its own): show it when there is something to
+   decide. A skipped page is recorded as a note on the run:
+   `progress.mjs update --run <id> --note "discovery page skipped: <reason>"`.
+4. **Thumbs up on each slice?** (`challenge-approve.slice-gates`): after the human
+   accepts the candidate, when the wave has two or more slices. Resolve it with the
    [slice-gate question](#ask-about-slice-gates).
 
 ## Track Decisions In Conversation
@@ -109,8 +126,8 @@ A probe is quick ad hoc code that proves the risky inputs and outputs work. Make
 the risk needs, but never a rebuild of the app. An API probe calls every endpoint the feature
 will use. Never use a paid service; use free services or free tiers. When the user says there is
 quota to burn, ask first. Use test or read-only access; keys come from the environment, never a
-file in the repository. Write each result on the discovery page. The plan's folder is named
-under [Finalize the wave](#finalize-the-wave).
+file in the repository. Write each result on the discovery page, or in chat when the page is
+skipped. The plan's folder is named under [Finalize the wave](#finalize-the-wave).
 
 A probe may add new files in the repository, but it never edits an existing file. It installs what
 it needs in its own folder or a throwaway environment, never into the project's manifest or
@@ -208,7 +225,7 @@ preference in private agent memory (`agent-memory/decisions.md`).
 
 ## Finalize the wave
 
-After the human accepts the candidate and the slice-gate step is done, run the one
+After the human accepts the candidate and the slice-gate step is done or skipped, run the one
 adversarial `$review-plan` pass and resolve its findings. Use `$refine-plan` to produce a
 self-contained final wave plan. Keep it proportional: a clear small task needs a compact plan, while cross-boundary work
 needs the detail required to remove implementation decisions.
