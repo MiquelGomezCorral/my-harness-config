@@ -41,8 +41,8 @@ Deliverable: exact result shape
 Evidence: required file:line, URL, command, or test
 Stop: completion and blocker conditions
 Worktrees: every absolute worktree path the worker reads; CodeGraph first (when it explores code)
-Agent memory: the resolved absolute agent-memory path; on any error, before a retry, and when
-  a step drags, grep known-errors.md and workflow.md there and read only the matches
+Agent memory: the resolved absolute memory root (`AGENT_MEMORY_HOME`); on any error, before
+  a retry, and when a step drags, run `memory search "<error text>"` and read only matches
 Report: ends with `Memory candidates:` or `none`
 Class: D
 Depth: <parent depth + 1; 1 for a root child>

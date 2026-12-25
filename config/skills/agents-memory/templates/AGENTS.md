@@ -7,20 +7,25 @@ ask your parent (the root asks the user); the human-facing agent records the ans
 ## Project context
 
 Preserve existing repository instructions, `.agents/` files, and shared product decision
-records. Only the human-facing agent uses `agents-memory`; workers receive relevant task
-context from that agent and end each report with `Memory candidates:` or `none`.
+records. Only the human-facing agent uses `agents-memory` and writes memory; workers
+receive relevant task context from that agent, may run `memory search` and `memory
+context`, read-only, as the global policy says, and end each report with `Memory candidates:`
+or `none`.
 
-## Private agent memory
+## Repository memory
 
-Resolve `git rev-parse --path-format=absolute --git-common-dir` and look under its
-`agent-memory/` directory for relevant notes and new plans. All linked worktrees of this
-clone share that directory. Create it on the `init` command or the first memory write; do
-not copy it into the worktree or commit it. Product decisions stay in `docs/decisions/`.
+Follow the global memory policy and `agents-memory` for shared notes. Resolve
+`git rev-parse --path-format=absolute --git-common-dir` and use its `agent-memory/`
+directory for plans, artifacts and run state only; all linked worktrees share it. Its old
+note files are frozen, as the global policy says. Never copy it into the worktree or
+commit it. Product decisions stay in `docs/decisions/`.
 
 ## Load Rules
 
-- The human-facing agent loads only the relevant tracked and private notes.
-- If a memory file conflicts with current code, trust current code and flag the memory entry as stale.
+- The human-facing agent loads only the relevant tracked context and follows the global
+  memory startup and ownership rules.
+- If a memory file conflicts with current code, trust current code and flag the memory
+  entry as stale.
 - Save findings that meet the global memory bar without approval, and name them in the
   final report's `Memory:` line. Ask the user when a finding's value is unclear.
 

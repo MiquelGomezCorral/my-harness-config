@@ -338,10 +338,10 @@ if grep -q secret_key "$REPO_ROOT/config/searxng/settings.yml"; then
   exit 1
 fi
 [[ -L "$CODEX_TARGET/rules/my-opencode-config.rules" ]]
-[[ -e "$CODEX_TARGET/vault-context" ]]
 grep -q 'BEGIN my-harness-config policy' "$CODEX_TARGET/AGENTS.md"
 grep -q 'User Codex instructions' "$CODEX_TARGET/AGENTS.md"
 grep -q 'Security Rules' "$CODEX_TARGET/AGENTS.md"
+grep -q 'memory context' "$CODEX_TARGET/AGENTS.md"
 if grep -q 'agent-guard unlock reads' "$CODEX_TARGET/AGENTS.md"; then
   printf 'Codex AGENTS.md must not carry the Claude-only policy add-on.\n' >&2
   exit 1
@@ -463,6 +463,7 @@ assert "$@" in prompt and "review" in prompt, prompt
 assert not (root / "skills/writing").exists()
 assert (root / "skills/diagram-design").is_symlink()
 assert "User Pi instructions" in (root / "AGENTS.md").read_text(encoding="utf-8")
+assert "memory context" in (root / "AGENTS.md").read_text(encoding="utf-8")
 assert len(list((root / "agents").glob("*.md"))) == 14
 assert len(list((root / "prompts").glob("*.md"))) == 12
 for path in (root / "agents").glob("*.md"):
@@ -546,6 +547,7 @@ assert (home / ".gemini/antigravity-cli/plugins/my-codex-config/skills/init/SKIL
 assert (home / ".gemini/config/plugins/my-codex-config/agents/coder/agent.md").is_file()
 assert "tools:" not in (home / ".gemini/config/plugins/my-codex-config/agents/coder/agent.md").read_text()
 assert "User AGY instructions" in (home / ".gemini/GEMINI.md").read_text()
+assert "memory context" in (home / ".gemini/GEMINI.md").read_text()
 agy_skills = home / ".gemini/config/skills"
 assert not (agy_skills / "writing").exists()
 assert (agy_skills / "user-skill/SKILL.md").is_file()
@@ -605,6 +607,7 @@ HOME="$CLAUDE_HOME" CLAUDE_CONFIG_DIR="$CLAUDE_HOME/.claude" BACKUP_ROOT="$TEST_
 grep -q 'User Claude notes' "$CLAUDE_HOME/.claude/CLAUDE.md"
 grep -q 'BEGIN my-harness-config policy' "$CLAUDE_HOME/.claude/CLAUDE.md"
 grep -q 'agent-guard unlock reads' "$CLAUDE_HOME/.claude/CLAUDE.md"
+grep -q 'memory context' "$CLAUDE_HOME/.claude/CLAUDE.md"
 python3 - "$CLAUDE_HOME/.claude/skills" <<'PY'
 import pathlib
 import re

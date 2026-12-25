@@ -3,7 +3,7 @@
 The user's own stated wants for this repository, kept as intent rather than as design.
 Quotes are the user's words. Read this before planning or executing changes here. This
 tracked file is now historical: the human-facing agent records new wants and changes in
-private `agent-memory/requirements.md` (see `AGENTS.md`), not here.
+shared memory under the global memory policy (see `AGENTS.md`), not here.
 
 Status values: `done`, `partial`, `open`, `deferred`, `rejected`.
 

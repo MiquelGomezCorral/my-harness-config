@@ -494,10 +494,16 @@ def memory_dir(cwd: str) -> str:
     return os.path.join(result.stdout.strip(), "agent-memory") if result.returncode == 0 else ""
 
 
+def memory_root() -> str:
+    """Return the shared memory root from AGENT_MEMORY_HOME, resolved through symlinks."""
+    return os.path.realpath(os.path.expanduser(os.environ.get("AGENT_MEMORY_HOME") or "~/knowledge"))
+
+
 def is_free(path: str, memory: str, session_id: str) -> bool:
-    """Return whether the budget skips a path: a harness skill, shared agent memory, or this session's own folder."""
+    """Return whether the budget skips a path: a harness skill, shared memory, repository memory, or this session's own folder."""
     in_session = bool(session_id) and session_id in os.path.dirname(path).split(os.sep)
-    return in_session or path.startswith(str(SKILLS_DIR) + os.sep) or (bool(memory) and path.startswith(memory + os.sep))
+    in_shared_memory = os.path.realpath(path).startswith(memory_root() + os.sep)
+    return in_session or path.startswith(str(SKILLS_DIR) + os.sep) or (bool(memory) and path.startswith(memory + os.sep)) or in_shared_memory
 
 
 if __name__ == "__main__":

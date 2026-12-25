@@ -125,5 +125,5 @@ decide, and persists any useful answer.
 Report the branch, staged scope, commit hash and title, push result, PR action, URL, plan
 path used, PR template used, and the PR's commit list against its target. Report `Not provided` instead of inventing a claim. If no
 changes exist, report that and stop. Return newly found repository Git conventions, such
-as the PR template path and shipping skill, as `Memory candidates:` for `workflow.md`
-(`Commit And PR`).
+as the PR template path and shipping skill, as `Memory candidates:` under the global memory
+policy.

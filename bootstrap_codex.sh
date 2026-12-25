@@ -104,15 +104,9 @@ check_source() {
     config/codex-hooks.json config/rules/my-opencode-config.rules config/mcp.json
     config/bin/codegraph-dependency.sh config/bin/codex-command-dispatch.mjs
     config/bin/harness-assets.py config/bin/mcp-config.py
-    config/plugins/vault-context/bin/search.mjs
-    config/plugins/vault-context/vault-context.js
-    config/plugins/vault-context/vault-context.config.json
-    config/plugins/vault-context/vault-context.schema.json
-    config/plugins/vault-context/stopwords/en.json
-    config/plugins/vault-context/stopwords/es.json
     config/bin/update-codex config/skills/review/scripts/ocr-opencode-go config/bin/explore.py config/bin/memory.py
     config/skills/super-agent/references/model-catalog.yaml
-    config/plugins/vault-context config/searxng/settings.yml
+    config/searxng/settings.yml
     bootstrap_pi.sh bootstrap_agy.sh
   )
   for path in "${required[@]}"; do
@@ -478,7 +472,6 @@ install_config() {
     --source "$ROOT/config/AGENTS.md" --target "$CODEX_TARGET/AGENTS.md" --backup "$BACKUP_ROOT"
   common_link_managed "$ROOT/config/bin/codex-command-dispatch.mjs" "$CODEX_TARGET/bin/codex-command-dispatch.mjs"
   common_link_managed "$ROOT/config/bin/update-codex" "$HOME/.local/bin/update-codex"
-  common_link_managed "$ROOT/config/plugins/vault-context" "$CODEX_TARGET/vault-context"
 }
 
 report_hook_review() {

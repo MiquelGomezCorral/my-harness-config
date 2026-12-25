@@ -193,12 +193,13 @@ focused TOML roles in `config/agents/` render to each harness's native role form
 [compact example](config/skills/agent-artifacts/templates/plan-review.json). Markdown-only
 renderer calls still work.
 
-Shared product decision records live in each repository's `docs/decisions/`. Only the
-human-facing agent uses `agents-memory`: it reads relevant existing repository context and
-stores new private working notes, agent decisions, and plans under `agent-memory/` in the
-Git common directory shared by linked worktrees. Workers receive the relevant task context
-and return memory suggestions to that agent. Existing tracked `.agents/` files remain in
-place; separate clones do not share the private directory. Planning assesses applicable
+Shared product decision records live in each repository's `docs/decisions/`. Shared private
+memory is described by the global policy and `agents-memory`: the human-facing agent reads
+and saves notes there, while workers receive relevant task context, may run `memory search`
+and `memory context`, read-only, as the global policy says, and return memory suggestions to
+that agent. Plans, artifacts and run state stay
+in each repository's `agent-memory/` under the Git common directory shared by linked
+worktrees. Existing tracked `.agents/` files remain in place. Planning assesses applicable
 records and includes exact proposed record/index changes for approval; after approval,
 the main orchestrator applies those changes
 and passes protected invariants to implementation and review workers. Routine work reports no
@@ -364,21 +365,12 @@ directory still match. This repository does not install or authenticate another 
 this repository; an already-exposed OpenCode agent may still be selected by the portable
 routing policy.
 
-Vault Context is explicit-only:
-
-```bash
-node "${CODEX_HOME:-$HOME/.codex}/vault-context/bin/search.mjs" --prompt "search text"
-```
-
-No prompt hook performs Vault search, and no OpenCode plugin adapter is installed in
-Codex.
-
 ## Check
 
 ```bash
 ./bootstrap_codex.sh --check
 bash tests/bootstrap.test.sh
-node --test tests/*.mjs config/plugins/vault-context/test/plugin.test.mjs
+node --test tests/*.mjs
 ```
 
 The first command is the minimum readiness check. The isolated-home test uses temporary

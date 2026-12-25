@@ -1,5 +1,0 @@
-# Known Errors
-
-## Errors
-
-{{ERRORS}}

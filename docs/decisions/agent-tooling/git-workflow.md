@@ -22,7 +22,8 @@ triage have one owner per fact without losing the repository's own rules.
 - The Git worker finds the PR template itself and uses its sections exactly, with no extra
   sections; the shared `Summary`/`Verification`/`Risks` fallback and reviewer-guidance
   sections apply only when no template exists. It returns the template path and repository
-  shipping skill as memory candidates for private `workflow.md`, and later packets pass them.
+  shipping skill as memory candidates for a project note in the shared memory, and later
+  packets pass them.
 - PR titles and commit subjects state the outcome and the feature area a teammate
   recognizes, taken from the plan's goal, never the code mechanism or a plan slice label.
 - Without a supplied plan path, the Git worker may search private `agent-memory/plans/`, and

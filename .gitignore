@@ -19,4 +19,3 @@ node_modules/
 __pycache__/
 .codegraph/
 .codex/
-config/plugins/*/.git/

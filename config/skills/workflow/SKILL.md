@@ -17,10 +17,9 @@ human-facing coordinator advances routine stages when their exit evidence is com
 pause only for a human decision gate, missing authority, a blocker, or changed scope.
 `super-agent` remains the sole owner of delegation policy; the active wrapper owns
 worker lifecycle.
-The human-facing coordinator alone loads `agents-memory` and writes to the private plan
-and memory directory. Workers receive the exact approved plan and relevant context, not
-access to other private notes; they report memory candidates and produced artifacts to
-the coordinator, which stores accepted artifacts in the agent-artifacts skill's `agent-memory/artifacts/<name>/` folder.
+Follow the global memory policy and `agents-memory`. Workers report produced artifacts to
+the coordinator, which stores accepted artifacts in the agent-artifacts skill's
+`agent-memory/artifacts/<name>/` folder.
 
 Present every artifact the human must review as a descriptive clickable link in the
 same message, including plans, diagrams, mockups, reports, and validation evidence.
@@ -210,8 +209,8 @@ context conflicts or a non-Git action's bounds are missing.
    [evidence and recovery](#evidence-and-recovery). For a noticeable or big slice, add
    the UI evidence code-quality `ui.md` (*Inspect the running app*) lists for the human.
    Route feedback that changes code through stages 5 and 6 before presenting again. After
-   acceptance, the human-facing coordinator applies exact approved updates to private agent
-   memory once. Do not ship before human acceptance.
+   acceptance, the human-facing coordinator applies exact approved memory updates once
+   under the global memory policy. Do not ship before human acceptance.
    In a `final-only` wave, skip this per-slice presentation. After stage 6 ends, the Git
    worker makes the slice's local commit on the wave's branch, as the plan names it: not
    shipping, no push or PR. Record its hash as `slice.final-commit-hash`. In one update,

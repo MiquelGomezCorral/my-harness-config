@@ -181,7 +181,7 @@ When no material branch remains unresolved, present one proportional approval pa
 - Candidate wave map: proposed PR-sized slices, dependencies, scope/exclusions,
   per-slice `Size:` (the user approves it with the plan), per-slice validation, review
   preset (`full` by default), artifacts, and exact action bounds or none.
-- Exact private agent-memory updates for the main agent, or state that no project
+- Exact shared memory updates for the main agent, or state that no project
   memory should change.
 
 Wait for explicit approval. If the user changes scope, resume the relevant phase and
@@ -204,7 +204,7 @@ authorizations*) and in progress with `--set slice-gates=<mode>`:
 
 Recommend `final-only` when the slices stack and each depends on the one before. The
 answer belongs to this run only: it lives in this wave's plan. Never save it as a
-preference in private agent memory (`agent-memory/decisions.md`).
+preference in memory.
 
 ## Finalize the wave
 
