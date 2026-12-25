@@ -73,7 +73,8 @@ def fail(message):
 def memory_root():
     raw = os.environ.get("AGENT_MEMORY_HOME") or "~/knowledge"
     path = Path(raw).expanduser()
-    if not path.is_absolute(): fail(f"AGENT_MEMORY_HOME must be absolute: {raw}")
+    if not path.is_absolute():
+        fail(f"AGENT_MEMORY_HOME must be absolute: {raw}")
     return path.resolve()
 
 def require_setup(root):
@@ -89,7 +90,8 @@ def git(root, *args, check=True, env=None):
             encoding="utf-8", errors="replace", env=clean, timeout=60,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
-        if check: fail(f"git {args[0]} failed: {exc}")
+        if check:
+            fail(f"git {args[0]} failed: {exc}")
         return None
     if check and proc.returncode:
         detail = (proc.stderr or proc.stdout or "").strip()
@@ -120,13 +122,16 @@ def push_if_remote(root):
 def parse_front_matter(text):
     lines = text.split("\n")
     close = next((i for i in range(1, len(lines)) if lines[i] == "---"), -1)
-    if lines[0] != "---" or close < 0: return None
+    if lines[0] != "---" or close < 0:
+        return None
     meta = {}
     for raw in lines[1:close]:
         key, sep, value = raw.partition(": ")
-        if not sep or not key or key != key.strip(): return None
+        if not sep or not key or key != key.strip():
+            return None
         value = value.strip()
-        if len(value) > 1 and value[0] == value[-1] in "\"'": value = value[1:-1]
+        if len(value) > 1 and value[0] == value[-1] in "\"'":
+            value = value[1:-1]
         meta[key] = value
     return {"meta": meta, "body": "\n".join(lines[close + 1:])}
 
@@ -134,9 +139,12 @@ def meta_errors(meta):
     errors = []
     for key in META_KEYS:
         value = meta.get(key)
-        if value is None: errors.append(f"missing {key}")
-        elif not value.strip(): errors.append(f"invalid {key}")
-        elif key != "title" and len(value) > 200: errors.append(f"{key} over 200 characters")
+        if value is None:
+            errors.append(f"missing {key}")
+        elif not value.strip():
+            errors.append(f"invalid {key}")
+        elif key != "title" and len(value) > 200:
+            errors.append(f"{key} over 200 characters")
     return errors
 
 def set_date(text, today):
@@ -144,7 +152,8 @@ def set_date(text, today):
     close = next(i for i in range(1, len(lines)) if lines[i] == "---")
     head = "\n".join(lines[:close])
     head, count = re.subn(r"(?m)^date: [^\n]*", f"date: {today}", head, count=1)
-    if not count: head += f"\ndate: {today}"
+    if not count:
+        head += f"\ndate: {today}"
     return head + "\n" + "\n".join(lines[close:])
 
 def fallback_meta(text, path):
@@ -171,19 +180,19 @@ def extract_links(text):
                 if link_path(m.group(1) or m.group(2)).endswith(".md")]
     result = []
     for raw in targets:
-        target = re.sub(r"\s+(?:\"[^\"]*\"|'[^']*')\s*$", "", raw.strip()).strip()
-        if target and not re.match(r"(?:#|[A-Za-z][A-Za-z0-9+.-]*:)", target):
+        target = re.sub(r"\s+(?:\"[^\"]*\"|'[^']*')\s*$", "", raw.strip())
+        if (target and not target.startswith("/")
+                and not re.match(r"(?:#|[A-Za-z][A-Za-z0-9+.-]*:)", target)):
             result.append(target)
     return result
 
-def link_path(target): return urllib.parse.unquote(target.split("#", 1)[0].split("?", 1)[0])
+def link_path(target):
+    return urllib.parse.unquote(target.split("#", 1)[0].split("?", 1)[0])
 
 def iter_md(base, ignored, skip_name=None):
-    if not base.is_dir(): return
     for folder, dirnames, names in os.walk(base, followlinks=False):
         folder = Path(folder)
-        dirnames[:] = sorted(d for d in dirnames
-                             if d not in ignored and not (folder / d).is_symlink())
+        dirnames[:] = sorted(d for d in dirnames if d not in ignored)
         yield from (folder / n for n in sorted(names)
                     if n.endswith(".md") and n != skip_name and not (folder / n).is_symlink())
 
@@ -198,11 +207,14 @@ def read_text(path):
         return None
 
 def note_about(path, fallback):
-    if not path.is_file() or path.is_symlink(): return fallback, ""
+    if not path.is_file() or path.is_symlink():
+        return fallback, ""
     try:
         parsed = parse_front_matter(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError): return fallback, ""
-    if not parsed: return fallback, ""
+    except (OSError, UnicodeDecodeError):
+        return fallback, ""
+    if not parsed:
+        return fallback, ""
     return parsed["meta"].get("title") or fallback, parsed["meta"].get("description", "")
 
 def index_line(title, description, target):
@@ -210,7 +222,7 @@ def index_line(title, description, target):
     return f"- [{title}]({target})" + (f" - {description}" if description else "")
 
 def write_index(folder):
-    entries = sorted(folder.iterdir(), key=lambda path: path.name)
+    entries = sorted(folder.iterdir())
     folders = [p for p in entries if p.is_dir() and not p.is_symlink()
                and p.name not in IGNORED_DIRS]
     notes = [p for p in entries if p.is_file() and not p.is_symlink()
@@ -255,50 +267,56 @@ def refresh_index(root, conn):
     conn.executemany("DELETE FROM notes WHERE path = ?",
                      [(p,) for p in existing.keys() - current.keys()])
     for path, (tag, mtime, file_path) in current.items():
-        if existing.get(path) == mtime: continue
-        if (text := read_text(file_path)) is None: continue
+        if existing.get(path) == mtime:
+            continue
+        if (text := read_text(file_path)) is None:
+            continue
         title, description = fallback_meta(text, file_path)
         keywords, body = "", text
         if tag == "memory" and (parsed := parse_front_matter(text)):
             title = parsed["meta"].get("title") or file_path.stem
             description = parsed["meta"].get("description") or description
             keywords, body = parsed["meta"].get("keywords", ""), parsed["body"]
-        if path in existing: conn.execute("DELETE FROM notes WHERE path = ?", (path,))
+        if path in existing:
+            conn.execute("DELETE FROM notes WHERE path = ?", (path,))
         conn.execute("INSERT INTO notes VALUES (?, ?, ?, ?, ?, ?, ?)",
                      (path, tag, mtime, title, description, keywords, body))
     conn.commit()
 
+def old_note_files(common):
+    old = common / "agent-memory" if common else None
+    if not old or not old.is_dir():
+        return None, []
+    return old, sorted(p for p in old.glob("*.md") if p.is_file() and not p.is_symlink())
+
 def add_old_notes(conn):
     common = git_path(Path.cwd(), "rev-parse", "--path-format=absolute", "--git-common-dir")
-    old = common / "agent-memory" if common else None
-    if not old or not old.is_dir(): return
-    for path in sorted(old.glob("*.md")):
-        if path.is_symlink() or not path.is_file(): continue
-        if (text := read_text(path)) is None: continue
+    _, paths = old_note_files(common)
+    for path in paths:
+        if (text := read_text(path)) is None:
+            continue
         parts = re.split(r"(?m)^## ", text)
         for number, part in enumerate(parts):
-            if number:
-                heading, _, body = part.partition("\n")
-                title = heading.strip()
-                display = f"{path}#{title}" if title else str(path)
-                first = fallback_meta(body, path)[1]
-            elif fallback_meta(part, path)[1]:
-                display, title, first, body = str(path), *fallback_meta(part, path), part
-            else: continue
+            heading, _, body = part.partition("\n") if number else ("", "", part)
+            fallback_title, first = fallback_meta(body, path)
+            title = heading.strip() if number else fallback_title
+            if not number and not first:
+                continue
+            display = f"{path}#{title}" if number and title else str(path)
             conn.execute("INSERT INTO notes VALUES (?, ?, ?, ?, ?, ?, ?)",
-                         (display, "old", "0", title, first[:200], "", body))
+                         (display, "old", "0", title, first, "", body))
 
 def build_links(root):
-    notes = {path.relative_to(root).as_posix(): path for path in iter_memory(root)}
+    notes = {path: path.relative_to(root).as_posix() for path in iter_memory(root)}
     incoming, outgoing = {}, {}
-    for rel, path in notes.items():
-        if (text := read_text(path)) is None: continue
+    for path, rel in notes.items():
+        if (text := read_text(path)) is None:
+            continue
         for target in extract_links(text):
-            if target.startswith("/") or not (raw := link_path(target)): continue
-            resolved = Path(os.path.normpath(path.parent / raw))
-            if not resolved.is_relative_to(root): continue
-            key = resolved.relative_to(root).as_posix()
-            if key in notes and key != rel:
+            if not (raw := link_path(target)):
+                continue
+            key = notes.get(Path(os.path.normpath(path.parent / raw)))
+            if key and key != rel:
                 outgoing.setdefault(rel, set()).add(key)
                 incoming.setdefault(key, set()).add(rel)
     return incoming, outgoing
@@ -317,11 +335,12 @@ def cmd_setup(args):
     link = root / "vault"
     if link.is_symlink() and link.resolve() != vault:
         fail(f"vault differs: stored {link.resolve()}; requested {vault}")
-    if root == vault or root.is_relative_to(vault) or vault.is_relative_to(root):
+    if root.is_relative_to(vault) or vault.is_relative_to(root):
         fail(f"memory folder and vault overlap: {root} and {vault}")
     if link.exists() and not link.is_symlink():
         fail(f"vault path exists and is not a symlink: {link}")
-    if not vault.is_dir(): fail(f"vault is not a directory: {args.vault}")
+    if not vault.is_dir():
+        fail(f"vault is not a directory: {args.vault}")
     parts = [Path(rel).parts for rel in (".gitignore", *SKELETON)]
     if any((root / Path(*p[:i])).is_symlink() for p in parts for i in range(1, len(p) + 1)):
         fail(f"symlinked starting path under {root}")
@@ -337,14 +356,17 @@ def cmd_setup(args):
     if has_head and args.remote and not origin:
         fail(f"memory already set up without a remote; run: git -C {root} remote add origin <url>")
     if has_head:
-        if not link.is_symlink(): os.symlink(vault, link)
+        if not link.is_symlink():
+            os.symlink(vault, link)
         print(f"Memory already set up at {root}")
         return
     issues = [issue for path in iter_memory(root)
               for issue in read_note(path, path.relative_to(root).as_posix())[2]]
-    if issues: fail("refusing setup: " + "; ".join(issues))
+    if issues:
+        fail("refusing setup: " + "; ".join(issues))
     root.mkdir(parents=True, exist_ok=True)
-    if not (root / ".git").exists(): git(root, "init", "-q")
+    if not own:
+        git(root, "init", "-q")
     if not (root / ".gitignore").exists():
         (root / ".gitignore").write_text("/vault\n.index/\nINDEX.md\n", encoding="utf-8")
     for rel, (title, description, keywords, body) in SKELETON.items():
@@ -353,9 +375,11 @@ def cmd_setup(args):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(f"---\ntitle: {title}\ndescription: {description}\n"
                             f"keywords: {keywords}\n---\n{body}\n", encoding="utf-8")
-    if not link.is_symlink(): os.symlink(vault, link)
-    if args.remote and not origin: git(root, "remote", "add", "origin", args.remote)
-    files = [rel for rel in (".gitignore", *SKELETON) if (root / rel).exists()]
+    if not link.is_symlink():
+        os.symlink(vault, link)
+    if args.remote and not origin:
+        git(root, "remote", "add", "origin", args.remote)
+    files = [".gitignore", *SKELETON]
     git(root, "add", "--", *files)
     git(root, "commit", "-q", "-m", "memory: set up shared memory", "--", *files)
     push_if_remote(root)
@@ -386,7 +410,8 @@ def cmd_context(args):
     mapped, worktree = None, None
     if not inside_root and top and args.map_value:
         mapped = parse_project(args.map_value)
-        if mapped is None: fail("invalid --map value; expected <area>/<project> with safe names")
+        if mapped is None:
+            fail("invalid --map value; expected <area>/<project> with safe names")
         git(cwd, "config", "--local", "memory.project", "/".join(mapped))
     elif not inside_root and top:
         value = git_value(cwd, "config", "--local", "--get", "memory.project")
@@ -394,17 +419,20 @@ def cmd_context(args):
             mapped = parse_project(value)
             if mapped is None:
                 print(f"warning: invalid memory.project value: {value}", file=sys.stderr)
-    gitdir = git_path(cwd, "rev-parse", "--path-format=absolute", "--git-dir") if mapped else None
-    if gitdir and gitdir != common: worktree = top.name
+    if mapped and git_path(cwd, "rev-parse", "--absolute-git-dir") != common:
+        worktree = top.name
     write_index(root)
     print(f"Memory root: {root}")
-    if inside_root: print("Inside the memory root; no repository mapping is written.")
-    elif args.map_value and mapped: print(f"Mapped repository to {mapped[0]}/{mapped[1]}.")
+    if inside_root:
+        print("Inside the memory root; no repository mapping is written.")
+    elif args.map_value:
+        print(f"Mapped repository to {mapped[0]}/{mapped[1]}.")
     levels = [(".", root), ("me/", root / "me")]
     if mapped:
         area, project = mapped
         rels = [f"areas/{area}", f"areas/{area}/projects/{project}"]
-        if worktree: rels.append(f"{rels[1]}/worktrees/{worktree}")
+        if worktree:
+            rels.append(f"{rels[1]}/worktrees/{worktree}")
         levels += [(rel + "/", root / rel) for rel in rels]
     for label, folder in levels:
         show_folder(label, folder)
@@ -412,10 +440,11 @@ def cmd_context(args):
         print("\nUnmapped repository. Run: memory context --map <area>/<project>")
     print("\nFull text of every me/ note:")
     for path in sorted(iter_memory(root / "me")):
-        if (text := read_text(path)) is None: continue
+        if (text := read_text(path)) is None:
+            continue
         print(f"\n--- {path.relative_to(root).as_posix()} ---", text.rstrip("\n"), sep="\n")
-    old = common / "agent-memory" if common else None
-    if old and old.is_dir() and any(p.is_file() and not p.is_symlink() for p in old.glob("*.md")):
+    old, paths = old_note_files(common)
+    if paths:
         print(f"\nOld notes in {old} are frozen; memory search covers them; "
               "copy one over, cleaned up, when new work uses it.")
 
@@ -427,13 +456,18 @@ def save_path(candidate, root):
     if (rel and rel.parts[:1] == ("vault",)) or (
             vault_target and resolved.is_relative_to(vault_target)):
         return None, "vault path"
-    if rel is None: return None, "outside the memory"
+    if rel is None:
+        return None, "outside the memory"
     if any((root / Path(*rel.parts[:i])).is_symlink() for i in range(1, len(rel.parts) + 1)):
         return None, "symlink path"
-    if any(part in (".git", ".index") for part in rel.parts): return None, "protected path"
-    if rel.name == "INDEX.md": return None, "INDEX.md path"
-    if rel.suffix != ".md": return None, "not a Markdown note (.md)"
-    if candidate.is_dir(): return None, "is a directory"
+    if any(part in IGNORED_DIRS for part in rel.parts):
+        return None, "protected path"
+    if rel.name == "INDEX.md":
+        return None, "INDEX.md path"
+    if rel.suffix != ".md":
+        return None, "not a Markdown note (.md)"
+    if candidate.is_dir():
+        return None, "is a directory"
     return rel.as_posix(), None
 
 def read_note(path, rel):
@@ -451,73 +485,71 @@ def cmd_save(args):
     require_setup(root)
     with open(root / ".git" / "memory.lock", "a", encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        return save_locked(root, args)
-
-def save_locked(root, args):
-    why = args.message.strip()
-    refusals = [] if why else ["commit message is empty"]
-    if why and SECRET_RE.search(why):
-        refusals.append("secret: credential-shaped text in commit message")
-    if not git_value(root, "symbolic-ref", "-q", "HEAD"):
-        refusals.append("detached HEAD: finish or abort the rebase, or check out a branch")
-    cwd = Path.cwd().resolve()
-    base = cwd if cwd.is_relative_to(root) else root
-    tree = git_value(root, "ls-tree", "-r", "--name-only", "-z", "HEAD")
-    tracked = set(filter(None, tree.split("\0")))
-    today = date.today().isoformat()
-    items = []
-    for raw_path in args.paths:
-        raw = Path(raw_path).expanduser()
-        candidate = Path(os.path.normpath(raw if raw.is_absolute() else base / raw))
-        rel, reason = save_path(candidate, root)
-        if reason:
-            refusals.append(f"{raw_path}: {reason}")
-            continue
-        if candidate.exists():
-            text, parsed, issues = read_note(candidate, rel)
-            if issues:
-                refusals += issues
+        why = args.message.strip()
+        refusals = [] if why else ["commit message is empty"]
+        if SECRET_RE.search(why):
+            refusals.append("secret: credential-shaped text in commit message")
+        if not git_value(root, "symbolic-ref", "-q", "HEAD"):
+            refusals.append("detached HEAD: finish or abort the rebase, or check out a branch")
+        cwd = Path.cwd().resolve()
+        base = cwd if cwd.is_relative_to(root) else root
+        tree = git_value(root, "ls-tree", "-r", "--name-only", "-z", "HEAD")
+        tracked = set(filter(None, tree.split("\0")))
+        today = date.today().isoformat()
+        items = []
+        for raw_path in args.paths:
+            raw = Path(raw_path).expanduser()
+            candidate = Path(os.path.normpath(raw if raw.is_absolute() else base / raw))
+            rel, reason = save_path(candidate, root)
+            if reason:
+                refusals.append(f"{raw_path}: {reason}")
                 continue
-            meta = parsed["meta"]
-            old = git(root, "show", f"HEAD:{rel}", check=False) if rel in tracked else None
-            old_text = old.stdout if old and old.returncode == 0 else None
-            old_parsed = parse_front_matter(old_text) if old_text else None
-            body_changed = old_parsed is None or old_parsed["body"] != parsed["body"]
-            same_meta = old_parsed is not None and all(
-                old_parsed["meta"].get(k) == meta.get(k) for k in META_KEYS)
-            if body_changed and same_meta and not args.meta_checked:
-                current = "\n".join(f"  current {k}: {meta.get(k)}" for k in META_KEYS)
-                refusals.append(f"{rel}: body changed without a metadata change; "
-                                "pass --meta-checked to override\n" + current)
-                continue
-            new_text = set_date(text, today) if body_changed else text
-            items.append((rel, candidate, text, new_text, old_text))
-        elif rel in tracked: items.append((rel, None, None, None, None))
-        else: refusals.append(f"{raw_path}: file not found")
-    if refusals:
-        print("\n".join(f"memory: refused: {r}" for r in refusals), file=sys.stderr)
-        return 1
-    changed = [r for r, path, _t, new, old in items if path is None or new != old]
-    new_paths = [r for r, path, _t, _n, old in items if path and old is None]
-    for rel, path, text, new_text, old_text in items:
-        if path is None: git(root, "rm", "-q", "--", rel, check=False)
-        elif new_text != old_text and new_text != text:
-            path.write_text(new_text, encoding="utf-8", newline="")
-    if changed:
-        if new_paths: git(root, "add", "--", *new_paths)
-        prefix = "user" if args.as_user else "agent"
-        git(root, "commit", "-q", "--only", "-m", f"{prefix}: {why}", "--", *changed)
-        print(f"Committed {len(changed)} path(s): {prefix}: {why}")
-    else:
-        print("No changes to commit.")
-    push_if_remote(root)
-    write_index(root)
-    return 0
+            if candidate.exists():
+                text, parsed, issues = read_note(candidate, rel)
+                if issues:
+                    refusals += issues
+                    continue
+                meta = parsed["meta"]
+                old_text = git(root, "show", f"HEAD:{rel}").stdout if rel in tracked else None
+                old_parsed = parse_front_matter(old_text) if old_text else None
+                body_changed = old_parsed is None or old_parsed["body"] != parsed["body"]
+                same_meta = old_parsed is not None and all(
+                    old_parsed["meta"].get(k) == meta.get(k) for k in META_KEYS)
+                if body_changed and same_meta and not args.meta_checked:
+                    current = "\n".join(f"  current {k}: {meta.get(k)}" for k in META_KEYS)
+                    refusals.append(f"{rel}: body changed without a metadata change; "
+                                    "pass --meta-checked to override\n" + current)
+                    continue
+                new_text = set_date(text, today) if body_changed else text
+                items.append((rel, candidate, text, new_text, old_text))
+            elif rel in tracked:
+                items.append((rel, None, None, None, None))
+            else:
+                refusals.append(f"{raw_path}: file not found")
+        if refusals:
+            print("\n".join(f"memory: refused: {r}" for r in refusals), file=sys.stderr)
+            return 1
+        changed = [r for r, path, _t, new, old in items if path is None or new != old]
+        new_paths = [r for r, path, _t, _n, old in items if path and old is None]
+        for _rel, path, text, new_text, _old in items:
+            if new_text != text:
+                path.write_text(new_text, encoding="utf-8", newline="")
+        if changed:
+            if new_paths:
+                git(root, "add", "--", *new_paths)
+            prefix = "user" if args.as_user else "agent"
+            git(root, "commit", "-q", "--only", "-m", f"{prefix}: {why}", "--", *changed)
+            print(f"Committed {len(changed)} path(s): {prefix}: {why}")
+        else:
+            print("No changes to commit.")
+        push_if_remote(root)
+        write_index(root)
 
 def cmd_search(args):
     root = memory_root()
     require_setup(root)
-    if args.limit < 1: fail("-n must be 1 or more")
+    if args.limit < 1:
+        fail("-n must be 1 or more")
     (root / ".index").mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(root / ".index" / "search.sqlite", timeout=30)
     conn.execute("BEGIN IMMEDIATE")
@@ -529,14 +561,16 @@ def cmd_search(args):
     scores, info, hit_wordings = {}, {}, {}
     for number, wording in enumerate(args.words, start=1):
         expression = query_match(wording)
-        if not expression: continue
+        if not expression:
+            continue
         rows = mem.execute(
             "SELECT path, tag, title, description, "
             "bm25(notes, 0.0, 0.0, 0.0, 8.0, 4.0, 4.0, 1.0) AS score "
             "FROM notes WHERE notes MATCH ? ORDER BY score LIMIT 20", (expression,)).fetchall()
         seen = set()
         for path, tag, title, description, _score in rows:
-            if path in seen: continue
+            if path in seen:
+                continue
             seen.add(path)
             scores[path] = scores.get(path, 0.0) + 1.0 / (60.0 + len(seen))
             info[path] = (tag, title, description)
@@ -551,15 +585,14 @@ def cmd_search(args):
         print(f"{position}. [{tag}] {path}")
         print(f"   title: {title}\n   description: {description}")
         rel = Path(path).relative_to(root).as_posix() if tag == "memory" else None
-        ins = sorted(incoming.get(rel, set())) if rel else []
-        outs = sorted(outgoing.get(rel, set())) if rel else []
+        ins = sorted(incoming.get(rel, set()))
+        outs = sorted(outgoing.get(rel, set()))
         print(f"   links in: {', '.join(ins) or 'none'}; "
               f"links out: {', '.join(outs) or 'none'}")
         if len(args.words) > 1:
             labels = ", ".join(f'{n} "{args.words[n - 1]}"'
-                               for n in sorted(hit_wordings.get(path, set())))
+                               for n in sorted(hit_wordings[path]))
             print(f"   wordings: {labels}")
-    return 0
 
 def cmd_check(args):
     root = memory_root()
@@ -571,12 +604,14 @@ def cmd_check(args):
         errors += issues
         for target in extract_links(text):
             link = link_path(target)
-            if link and not target.startswith("/") and not (path.parent / link).exists():
+            if link and not (path.parent / link).exists():
                 errors.append(f"{rel}: broken link: {target}")
         line_count = len(text.splitlines())
-        if line_count > 300: warnings.append(f"{rel}: note over 300 lines ({line_count})")
+        if line_count > 300:
+            warnings.append(f"{rel}: note over 300 lines ({line_count})")
     me_size = sum(path.stat().st_size for path in iter_memory(root / "me"))
-    if me_size > 8192: warnings.append(f"me/ over 8 KB ({me_size} bytes)")
+    if me_size > 8192:
+        warnings.append(f"me/ over 8 KB ({me_size} bytes)")
     status = git(root, "--no-optional-locks", "-c", "core.quotepath=false",
                  "status", "--porcelain", "--untracked-files=all", check=False)
     if not status or status.returncode:
@@ -584,19 +619,23 @@ def cmd_check(args):
     else:
         errors += [f"uncommitted change ({line[:2].strip()}): {line[3:]}"
                    for line in status.stdout.splitlines() if line.strip()]
-    if not git_value(root, "symbolic-ref", "-q", "HEAD"): errors.append("detached HEAD")
+    if not git_value(root, "symbolic-ref", "-q", "HEAD"):
+        errors.append("detached HEAD")
     count = unpushed_count(root) if "origin" in git_value(root, "remote").split() else 0
-    if count > 0: errors.append(f"unpushed commits: {count}")
+    if count > 0:
+        errors.append(f"unpushed commits: {count}")
     tracked_vault = git_value(root, "ls-files", "-z", "--", "vault")
     errors += [f"tracked vault path: {path}" for path in tracked_vault.split("\0") if path]
-    for error in errors: print(f"error: {error}")
-    for warning in warnings: print(f"warning: {warning}")
+    for error in errors:
+        print(f"error: {error}")
+    for warning in warnings:
+        print(f"warning: {warning}")
     return 1 if errors else 0
 
 def main():
     parser = argparse.ArgumentParser(prog="memory", description=HELP_TEXT,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = parser.add_subparsers(dest="command", metavar="command")
+    sub = parser.add_subparsers(metavar="command")
     p = sub.add_parser("setup")
     p.add_argument("--vault", required=True)
     p.add_argument("--remote")
@@ -619,7 +658,7 @@ def main():
     if not getattr(args, "func", None):
         parser.print_help()
         return 2
-    return args.func(args) or 0
+    return args.func(args)
 
 if __name__ == "__main__":
     raise SystemExit(main())

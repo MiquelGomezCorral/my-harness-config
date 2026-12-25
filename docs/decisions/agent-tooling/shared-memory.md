@@ -18,8 +18,9 @@ repository and harness reads and writes, so a rule or finding saved once is seen
   folder.
 - Every note starts with a title, a short description and a keywords line (other wordings, in
   English and Spanish), kept true to its content on every change. Each folder's `INDEX.md` is
-  generated from them on every read and save, never edited by hand and never tracked by Git,
-  so it cannot go stale or collide between writers.
+  generated from them on every `memory context` and `memory save`, never edited by hand and
+  never tracked by Git, so it is fresh whenever an agent starts or saves and never collides
+  between writers.
 - One `memory` command (`config/bin/memory.py`, Python standard library) sets the memory up,
   prints the indexes on the current repository's path, saves (lock, commit only the named
   files, push), searches, and checks. Search ranks with SQLite FTS5 BM25 over the memory,
