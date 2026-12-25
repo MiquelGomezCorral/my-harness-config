@@ -284,15 +284,12 @@ def refresh_index(root, conn):
     conn.commit()
 
 def old_note_files(common):
-    old = common / "agent-memory" if common else None
-    if not old or not old.is_dir():
-        return None, []
-    return old, sorted(p for p in old.glob("*.md") if p.is_file() and not p.is_symlink())
+    found = (common / "agent-memory").glob("*.md") if common else ()
+    return sorted(p for p in found if p.is_file() and not p.is_symlink())
 
 def add_old_notes(conn):
     common = git_path(Path.cwd(), "rev-parse", "--path-format=absolute", "--git-common-dir")
-    _, paths = old_note_files(common)
-    for path in paths:
+    for path in old_note_files(common):
         if (text := read_text(path)) is None:
             continue
         parts = re.split(r"(?m)^## ", text)
@@ -313,9 +310,7 @@ def build_links(root):
         if (text := read_text(path)) is None:
             continue
         for target in extract_links(text):
-            if not (raw := link_path(target)):
-                continue
-            key = notes.get(Path(os.path.normpath(path.parent / raw)))
+            key = notes.get(Path(os.path.normpath(path.parent / link_path(target))))
             if key and key != rel:
                 outgoing.setdefault(rel, set()).add(key)
                 incoming.setdefault(key, set()).add(rel)
@@ -341,7 +336,8 @@ def cmd_setup(args):
         fail(f"vault path exists and is not a symlink: {link}")
     if not vault.is_dir():
         fail(f"vault is not a directory: {args.vault}")
-    parts = [Path(rel).parts for rel in (".gitignore", *SKELETON)]
+    files = [".gitignore", *SKELETON]
+    parts = [Path(rel).parts for rel in files]
     if any((root / Path(*p[:i])).is_symlink() for p in parts for i in range(1, len(p) + 1)):
         fail(f"symlinked starting path under {root}")
     if (root / ".gitignore").is_file() and SECRET_RE.search(read_text(root / ".gitignore") or ""):
@@ -379,7 +375,6 @@ def cmd_setup(args):
         os.symlink(vault, link)
     if args.remote and not origin:
         git(root, "remote", "add", "origin", args.remote)
-    files = [".gitignore", *SKELETON]
     git(root, "add", "--", *files)
     git(root, "commit", "-q", "-m", "memory: set up shared memory", "--", *files)
     push_if_remote(root)
@@ -419,7 +414,8 @@ def cmd_context(args):
             mapped = parse_project(value)
             if mapped is None:
                 print(f"warning: invalid memory.project value: {value}", file=sys.stderr)
-    if mapped and git_path(cwd, "rev-parse", "--absolute-git-dir") != common:
+    if (mapped and (gitdir := git_path(cwd, "rev-parse", "--absolute-git-dir"))
+            and gitdir != common):
         worktree = top.name
     write_index(root)
     print(f"Memory root: {root}")
@@ -443,9 +439,8 @@ def cmd_context(args):
         if (text := read_text(path)) is None:
             continue
         print(f"\n--- {path.relative_to(root).as_posix()} ---", text.rstrip("\n"), sep="\n")
-    old, paths = old_note_files(common)
-    if paths:
-        print(f"\nOld notes in {old} are frozen; memory search covers them; "
+    if paths := old_note_files(common):
+        print(f"\nOld notes in {paths[0].parent} are frozen; memory search covers them; "
               "copy one over, cleaned up, when new work uses it.")
 
 def save_path(candidate, root):
@@ -577,7 +572,7 @@ def cmd_search(args):
             hit_wordings.setdefault(path, set()).add(number)
     if not scores:
         print("No matches.")
-        return 0
+        return
     incoming, outgoing = build_links(root)
     ordered = sorted(scores, key=lambda path: (-scores[path], path))[:args.limit]
     for position, path in enumerate(ordered, start=1):
@@ -604,7 +599,7 @@ def cmd_check(args):
         errors += issues
         for target in extract_links(text):
             link = link_path(target)
-            if link and not (path.parent / link).exists():
+            if not (path.parent / link).exists():
                 errors.append(f"{rel}: broken link: {target}")
         line_count = len(text.splitlines())
         if line_count > 300:
