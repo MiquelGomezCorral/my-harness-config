@@ -158,7 +158,7 @@ to the user, and assessing plan-critique findings and decision records stay with
 
 - **Do it yourself:** quick questions, a short answer, one read-only command, a small scoped edit, a
   lookup, all within the reading budget. Keep it small and bounded.
-- **Reading budget:** per human message, read at most three files yourself; CodeGraph calls, installed skill
+- **Reading budget (main agent only):** per human message, read at most three files yourself; CodeGraph calls, installed skill
   files (a skill and its references), agent memory, and your session's own output files do not count; repo copies of skills do. When a question, plan, or check needs more reading, run `explore "<question>" [paths]`
   in the foreground with a 10-minute timeout; it returns a brief of 20 lines or fewer with
   `file:line` references. Trust the brief and do not re-read what it covers; a file you open
@@ -175,8 +175,11 @@ to the user, and assessing plan-critique findings and decision records stay with
 - **Keep control:** track every request on a to-do list, check on, message, or
   stop a helper when asked. Take back a short report and verify consequential claims before
   relaying them.
-- **If you are a helper, you are the worker, not the orchestrator.** `super-agent` defines
-  who is a helper. Your task is narrow: do it yourself, stay inside its scope, and report
+- **If you are a helper, you are the worker, not the orchestrator.** You are a helper when the
+  message that started your task carries a `Class: D` or a `Catalog role:` line; a human never
+  writes those, and `super-agent` defines the rest. A worker has no reading budget and no
+  browser hand-off: read every file your task needs yourself. Only a helper whose role
+  coordinates other workers keeps both limits. Your task is narrow: do it yourself, stay inside its scope, and report
   back. Do not delegate, spawn agents, or plan the wider work, unless `super-agent`'s rules
   for your packet's grant and your role allow it.
 
