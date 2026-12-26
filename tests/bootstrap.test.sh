@@ -341,7 +341,7 @@ fi
 grep -q 'BEGIN my-harness-config policy' "$CODEX_TARGET/AGENTS.md"
 grep -q 'User Codex instructions' "$CODEX_TARGET/AGENTS.md"
 grep -q 'Security Rules' "$CODEX_TARGET/AGENTS.md"
-if grep -Fq 'agent-guard unlock reads|browser [N|all]' "$CODEX_TARGET/AGENTS.md"; then
+if grep -Fq 'agent-guard unlock reads|browser|models [N|all]' "$CODEX_TARGET/AGENTS.md"; then
   printf 'Codex AGENTS.md must not carry the Claude-only policy add-on.\n' >&2
   exit 1
 fi
@@ -603,7 +603,7 @@ HOME="$CLAUDE_HOME" CLAUDE_CONFIG_DIR="$CLAUDE_HOME/.claude" BACKUP_ROOT="$TEST_
 [[ "$(find "$CLAUDE_HOME/.claude/agents" -maxdepth 1 -type f -name '*.md' | wc -l)" -eq 14 ]]
 grep -q 'User Claude notes' "$CLAUDE_HOME/.claude/CLAUDE.md"
 grep -q 'BEGIN my-harness-config policy' "$CLAUDE_HOME/.claude/CLAUDE.md"
-grep -Fq 'agent-guard unlock reads|browser [N|all]' "$CLAUDE_HOME/.claude/CLAUDE.md"
+grep -Fq 'agent-guard unlock reads|browser|models [N|all]' "$CLAUDE_HOME/.claude/CLAUDE.md"
 python3 - "$CLAUDE_HOME/.claude/skills" <<'PY'
 import pathlib
 import re
@@ -741,7 +741,9 @@ project = work / "transcripts" / "project"
 project.mkdir(parents=True, exist_ok=True)
 os.environ.update({"XDG_STATE_HOME": str(state), "HOME": str(home), "CLAUDE_CONFIG_DIR": str(config)})
 os.environ.pop("AGENT_GUARD", None)
+os.environ.pop("AGENT_MODEL_GUARD", None)
 hook_main = runpy.run_path(script)["main"]
+model_main = runpy.run_path(str(pathlib.Path(script).with_name("agent-model-guard.py")))["main"]
 
 
 def write_jsonl(path, records):
@@ -764,14 +766,14 @@ def add_message(path, prompt_id):
     add_record(path, {"type": "user", "promptId": prompt_id, "origin": {"kind": "human"}, "message": {"content": "next"}})
 
 
-def hook(session_id, transcript, tool_name, tool_input, **extra):
+def hook(session_id, transcript, tool_name, tool_input, entry=hook_main, **extra):
     payload = {"session_id": session_id, "transcript_path": str(transcript), "cwd": str(cwd),
                "tool_name": tool_name, "tool_input": tool_input, **extra}
     output, stdin = io.StringIO(), sys.stdin
     sys.stdin = io.StringIO(json.dumps(payload))
     try:
         with contextlib.redirect_stdout(output):
-            hook_main()
+            entry()
     finally:
         sys.stdin = stdin
     out = output.getvalue()
@@ -896,6 +898,57 @@ receipt = guard("refused", refused, "unlock", "reads", "x")
 assert receipt and "Usage:" in receipt and "\n" not in receipt, receipt
 assert not (state / "agent-guard" / "refused.json").exists()
 three_then_denied("refused", refused, "refused")
+
+# A `models` lift lets a launch on a guarded model through whatever its role, for the session's helpers too.
+# Without a lift the launch is refused; a named launch and a launch with no model stay refused while it holds.
+lifted = new_session("models", "Read files.", "models-1")
+launch = {"model": "fable", "prompt": "Catalog role: coder"}
+reason = hook("models", lifted, "Agent", launch, entry=model_main)
+assert reason and "may not launch" in reason, reason
+receipt = guard("models", lifted, "unlock", "models", "3")
+assert receipt and "unlocked models" in receipt, receipt
+assert hook("models", lifted, "Agent", launch, entry=model_main, agent_id="h1") is None
+reason = hook("models", lifted, "Agent", {**launch, "name": "w1"}, entry=model_main)
+assert reason and "without a name" in reason, reason
+reason = hook("models", lifted, "Agent", {"subagent_type": "Plan", "prompt": "x"}, entry=model_main)
+assert reason and "inherits the parent model" in reason, reason
+
+# The lift covers three typed messages. Message four's first call is an Agent launch that opus-guard never
+# sees, so agent-model-guard must end the lift itself; the state file still holds the lift.
+add_message(lifted, "models-2")
+add_message(lifted, "models-3")
+assert hook("models", lifted, "Agent", launch, entry=model_main) is None
+add_message(lifted, "models-4")
+assert "models" in json.loads((state / "agent-guard" / "models.json").read_text(encoding="utf-8"))["unlocked"]
+reason = hook("models", lifted, "Agent", launch, entry=model_main)
+assert reason and "may not launch" in reason and "unlock models" in reason, reason
+
+# lock models restores the refusal at once, for the same launch that was allowed just before.
+locked = new_session("models-lock", "Read files.", "lock-1")
+receipt = guard("models-lock", locked, "unlock", "models", "all")
+assert receipt and "unlocked models" in receipt, receipt
+assert hook("models-lock", locked, "Agent", launch, entry=model_main) is None
+receipt = guard("models-lock", locked, "lock", "models")
+assert receipt and "locked models" in receipt, receipt
+reason = hook("models-lock", locked, "Agent", launch, entry=model_main)
+assert reason and "may not launch" in reason, reason
+
+# A missing or broken state file is no lift: the refusal stands and the hook does not crash.
+broken = new_session("models-broken", "Read files.", "broken-1")
+reason = hook("models-missing", broken, "Agent", launch, entry=model_main)
+assert reason and "may not launch" in reason, reason
+(state / "agent-guard" / "models-broken.json").write_text("{not json", encoding="utf-8")
+reason = hook("models-broken", broken, "Agent", launch, entry=model_main)
+assert reason and "may not launch" in reason, reason
+
+# A helper cannot lift models: its unlock is refused and a launch after it is still refused; its lock is still honored.
+models_helper = new_session("models-helper", "Read files.", "helper-1")
+reason = hook("models-helper", models_helper, "Bash", {"command": "agent-guard unlock models 3"}, agent_id="h1")
+assert reason and "Only the main session can lift the models check" in reason, reason
+reason = hook("models-helper", models_helper, "Agent", launch, entry=model_main, agent_id="h1")
+assert reason and "may not launch" in reason, reason
+reason = hook("models-helper", models_helper, "Bash", {"command": "agent-guard lock models"}, agent_id="h1")
+assert reason and "locked models" in reason, reason
 
 # Browser work is denied and names the handoff; the real subprocess also checks the entry point calls main().
 browser = new_session("browser", "Open a page.", "browser-1")

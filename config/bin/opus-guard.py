@@ -3,7 +3,7 @@
 
 A first message with a `Catalog role:` line other than `sub_orchestrator` is free, whether main agent
 or helper; no role line or `sub_orchestrator` is held. A helper reads its own `subagents/agent-<id>.jsonl`.
-`agent-guard unlock reads|browser [N|all]` lifts one for the user's next N typed messages, counting the
+`agent-guard unlock reads|browser|models [N|all]` lifts one for the user's next N typed messages, counting the
 unlock's own message as number 1, or the whole session, only on the user's explicit words; `agent-guard lock`
 restores it; the command denies itself as the receipt. Set AGENT_GUARD=off to skip; any read error allows the call.
 """
@@ -27,13 +27,12 @@ DEFAULT_LIFT = 3
 MAX_LIFT = 20
 STATE_DIR = pathlib.Path(os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state") / "agent-guard"
 SKILLS_DIR = pathlib.Path(os.environ.get("CLAUDE_CONFIG_DIR") or pathlib.Path.home() / ".claude") / "skills"
-GUARD_KINDS = {"reads", "browser"}
 RECEIPT = "No agent-guard binary exists; this denial is the receipt."
 USAGE = (
-    f"Usage: agent-guard unlock reads|browser [1-{MAX_LIFT}|all] or agent-guard lock reads|browser. "
+    f"Usage: agent-guard unlock reads|browser|models [1-{MAX_LIFT}|all] or agent-guard lock reads|browser|models. "
     + RECEIPT
 )
-GUARD_COMMAND = re.compile(r"(unlock|lock) (reads|browser)(?: (all|[0-9]+))?")
+GUARD_COMMAND = re.compile(r"(unlock|lock) (reads|browser|models)(?: (all|[0-9]+))?")
 BROWSER_TOOLS = (
     "mcp__claude-in-chrome__",
     "mcp__Claude_Browser__",
@@ -112,7 +111,7 @@ def main() -> None:
     command = str(tool_input.get("command") or "").strip() if payload.get("tool_name") == "Bash" else ""
     words = command.split()
     if words and words[0] == "agent-guard":
-        reason = guard_command(session_id, words[1:], main_transcript)
+        reason = guard_command(session_id, words[1:], main_transcript, bool(payload.get("agent_id")))
     else:
         if not capped(payload, main_transcript):
             return
@@ -161,12 +160,14 @@ def role_capped(prompt: str) -> bool:
     return not role or role == "sub_orchestrator"
 
 
-def guard_command(session_id: str, args: list[str], transcript: pathlib.Path) -> str:
-    """Validate and apply an agent-guard command, returning its denial receipt or the usage line."""
+def guard_command(session_id: str, args: list[str], transcript: pathlib.Path, helper: bool) -> str:
+    """Validate and apply an agent-guard command, returning its denial receipt, a refusal or the usage line."""
     match = GUARD_COMMAND.fullmatch(" ".join(args))
     if not match:
         return USAGE
     verb, kind, value = match.groups()
+    if helper and verb == "unlock" and kind == "models":  # a helper never hears the user
+        return "Only the main session can lift the models check, and only on the user's explicit words."
     limit: int | None = None
     if verb == "unlock":
         if value is None:
@@ -346,6 +347,7 @@ def typed_since(path: pathlib.Path, since: str, limit: int) -> int:
 
 def expire_lifts(state: dict, transcript: pathlib.Path) -> None:
     """Expire timed lifts once enough typed messages arrived after the one that set them."""
+    # Twin in agent-model-guard.py: it applies this count to the `models` lift at Agent launches.
     for kind, lift in list(state["unlocked"].items()):
         if lift is None:
             continue
