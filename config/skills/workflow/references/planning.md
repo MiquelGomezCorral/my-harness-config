@@ -31,10 +31,13 @@ never skips explicit wave approval or lowers the plan's review preset (`full` by
 the coding loop sizes each round from it), and an answer to the depth question is never an
 approval.
 
-## Run the Mandatory Steps
+## Run the Planning Steps
 
-Every wave runs these three steps in this order, in brief and full mode alike; brief mode
-may shorten everything else, never these. Mark each step done when it ends.
+Run these in order. Brief and full mode use the same conditions: brief mode may shorten a step,
+never skip one that applies. Mark each step done when it ends, or `skipped` with its reason:
+`progress.mjs update --run <id> --skipped <step> --note "<reason>"`. In the reply to the human,
+say in one line which steps were skipped and why; the human can overrule. A plan amendment
+keeps every step.
 
 Every question in these steps ends with a user answer. An answer the user already gave in
 the request counts: list it under `Confirmed` in the next ledger update so the user can
@@ -42,12 +45,20 @@ correct it, and do not ask it again. Ask whatever is missing or vague.
 
 1. **Grill me + investigate** (`first-draft.grill-me`, `first-draft.investigate`,
    `first-draft.independent-proposal`): run `grill-me` on the request before proposing
-   anything. Then investigate as the [first draft](first-draft.md) describes, always
-   including the independent proposal.
+   anything, unless the request leaves no real choice. Then investigate as the
+   [first draft](first-draft.md) describes, with the independent proposal when the design is
+   open or crosses a boundary.
 2. **How and who live validates it?** (`first-draft.live-validation`): resolve the
    [live-test questions](#define-the-live-test).
-3. **Thumbs up on each slice?** (`challenge-approve.slice-gates`): resolve the
-   [slice-gate question](#ask-about-slice-gates).
+3. **Discovery page** (gate 1; no progress step): show it when there is something to decide.
+   Record a skip as a run note:
+   `progress.mjs update --run <id> --note "discovery page skipped: <reason>"`.
+4. **Thumbs up on each slice?** (`challenge-approve.slice-gates`): when the wave has two or
+   more slices, resolve the [slice-gate question](#ask-about-slice-gates) after the human
+   accepts the candidate.
+
+Investigation, live validation, wave approval before any coding and the result gate (gate 3,
+[present to human](present-to-human.md)) always run.
 
 ## Track Decisions In Conversation
 
@@ -109,8 +120,8 @@ A probe is quick ad hoc code that proves the risky inputs and outputs work. Make
 the risk needs, but never a rebuild of the app. An API probe calls every endpoint the feature
 will use. Never use a paid service; use free services or free tiers. When the user says there is
 quota to burn, ask first. Use test or read-only access; keys come from the environment, never a
-file in the repository. Write each result on the discovery page. The plan's folder is named
-under [Finalize the wave](#finalize-the-wave).
+file in the repository. Write each result on the discovery page, or in chat when the page is
+skipped. The plan's folder is named under [Finalize the wave](#finalize-the-wave).
 
 A probe may add new files in the repository, but it never edits an existing file. It installs what
 it needs in its own folder or a throwaway environment, never into the project's manifest or
@@ -211,7 +222,7 @@ preference in private agent memory (`agent-memory/decisions.md`).
 
 ## Finalize the wave
 
-After the human accepts the candidate and the slice-gate step is done, run the one
+After the human accepts the candidate and the slice-gate step is done or skipped, run the one
 adversarial `$review-plan` pass and resolve its findings. Use `$refine-plan` to produce a
 self-contained final wave plan. Keep it proportional: a clear small task needs a compact plan, while cross-boundary work
 needs the detail required to remove implementation decisions.
