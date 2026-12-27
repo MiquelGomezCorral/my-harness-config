@@ -1,87 +1,61 @@
 ---
 name: writing
-description: Shape ideas, outline, draft, edit, and review prose for a reader — messages, docs, explainers, posts, academic text, and agent system prompts. Read the natural-writing and voice-profile references at every writing stage; use the academic and LaTeX references only for papers and theses.
+description: Load before writing or editing prose for chat replies to the user, pages, plans and reports, documentation and explainers, slides, labels, CV, email, messages to other people, posts, handoffs, papers and theses, LaTeX, and agent system prompts, then read the part for the kind of text.
 ---
 
 # Writing
 
-One skill owns prose: the natural-writing rules, Miquel's voice profile, Caveman
-concision, and the academic, LaTeX, and agent-prompt material.
+He reads from the top and answers each point as he reaches it. Put the answer first, make each
+point clear on its own, and explain a term before you use it.
 
-## Read these two first
+## What never changes
 
-For **any** prose task, from shaping an idea or outline through drafting, editing, and review, read
-[references/natural-writing.md](references/natural-writing.md) and
-[references/voice-profile.md](references/voice-profile.md). Do not substitute a summary of
-them; the rules and the examples are the value. Read them in bounded chunks if tool output
-would otherwise truncate them.
+These hold at every stage. An output that breaks one fails.
 
-Read [references/academic.md](references/academic.md) and, when LaTeX is involved,
-[references/latex.md](references/latex.md) only when the request is a paper, thesis, or
+- Preserve meaning, supported facts and intent. Flag a suspected error; do not pass it on.
+- Preserve coverage: never drop a list item, option, exclusion or qualifier unless it is truly
+  redundant.
+- Never invent facts, dates, quotes, citations, sources, opinions or experiences.
+- Do not imply a source you cannot name. Keep attribution, links, uncertainty and evidence limits.
+- Keep genre and audience.
+- Leave quotations, code, identifiers, literal strings and citation formatting as they are,
+  unless changing them is part of the request.
+- Add no new AI patterns: your output passes the same checks you apply to others.
+- Voice never outranks evidence. Miquel reviews the final version before anything is published
+  or sent in his name; a draft or a chat reply for him needs no separate approval.
+
+## Editing someone's text
+
+- **Preserve the real voice.** Keep their vocabulary, cadence, bluntness, humor, uncertainty,
+  digressions and level of polish. Never flatten a distinctive line for consistency.
+- **Make the minimum effective edit.** Fix AI patterns, errors, repetition and unclear passages.
+  Leave strong sentences alone.
+- **Preserve useful edge and character.** Keep the writer's strong opinions, blunt language,
+  profanity, self-interruptions and honest admissions; do not make them safer or more formal.
+
+## What to read
+
+Read the part for the kind of text before you write it.
+
+| Kind of text | Read |
+| --- | --- |
+| A chat reply to him | `references/chat.md` |
+| A page, plan, report, documentation or explainer | `references/pages.md` |
+| Slides, spoken text, labels, CV, email, messages to other people, posts, handoffs | `references/short-texts.md` |
+| Any finished text, to check it for AI phrases | `references/ai-phrases.md` |
+| Text that goes out under Miquel's name | `references/voice-profile.md` |
+| A format or preference the voice profile does not cover | `references/voice-interview.md` |
+| A system prompt for an agent, not a one-shot prompt | `references/agent-prompts.md`, sources in `references/agent-prompt-sources.md` |
+
+Read `references/paper.md`, plus `references/paper-figures.md` for a caption, table, figure or
+appendix, plus `references/latex.md` for LaTeX, only when the request is a paper, thesis, or
 formal report.
 
-`references/voice-profile.md` is the compressed voice profile and is enough for almost
-every task. Read [references/voice-interview.md](references/voice-interview.md) only when
-the compressed profile does not cover the format you are writing for, or when you need the
-actual answer behind a preference. Do not read the full interview by default; it is the
-source material, not the operating profile.
+## What to return
 
-## Pick the register
-
-- **Academic or thesis:** read `references/academic.md`, and `references/latex.md` when the
-  request involves LaTeX, figures, tables, plots, or a bibliography.
-- **Professional** (colleagues, documentation, client messages): the default. Direct,
-  concrete, skimmable, with contractions where the setting allows.
-- **Casual or explainer** (chat, quick explanations, teaching): shorter sentences, plain
-  words, contractions, and analogies are all fair game.
-
-Infer the reader and register from the request and context. Ask who this is for and where
-it will be published only when the answer would materially change the result.
-
-## Caveman concision
-
-Use Caveman for assistant-written prose: cut filler, pleasantries, repeated points, and
-words that do no work. Prefer short, direct sentences and fragments when they stay clear.
-Drop articles only where meaning remains obvious. Keep technical terms, code, quotes,
-errors, uncertainty, and necessary detail intact. Use full sentences when compressed
-wording could obscure order, risk, or meaning. Follow the requested register and preserve
-the original author's voice when editing; do not turn their writing into Caveman prose.
-
-## Work at the requested stage
-
-Use the rules while preparing an outline, drafting from notes or facts, editing existing
-text, or reviewing prose. A draft is needed only to edit or detect patterns in that draft.
-Return the requested stage's result; do not force every task through an editing workflow.
-
-Follow explicit task and publication requirements. Use the voice profile when writing as
-Miquel; preserve another author's voice when editing their work. In assistant replies, adapt
-to Miquel's preferences without claiming his experiences or speaking under his name.
-
-## Non-negotiables
-
-- Preserve the writer's meaning, supported factual claims, and intent; flag suspected errors.
-- Preserve coverage: do not drop meaningful list items, options, exclusions, or qualifiers.
-- Never invent facts, dates, quotes, citations, or sources.
-- Keep genre and audience intact.
-- Do not introduce new AI patterns: apply the same contextual checks to your own output.
-- Never flatten a distinctive line merely for consistency.
-
-`references/natural-writing.md` holds the full constraints, the editing principles, the
-patterns, and the optional score report.
-
-## Route
-
-| Task | Read |
-| --- | --- |
-| Any prose preparation, outline, draft, edit, or review | `references/natural-writing.md`, `references/voice-profile.md` |
-| The reason behind a voice preference, or a format the compressed profile does not cover | `references/voice-interview.md` |
-| Paper, thesis, or formal report | `references/academic.md` (plus the two above) |
-| LaTeX figures, tables, plots, or bibliography | `references/latex.md` |
-| System prompt for an autonomous or tool-using agent, subagent, MCP assistant, or orchestrator; not a one-shot classification or generation prompt | `references/agent-prompts.md` (plus the two above); its sources are in `references/agent-prompt-sources.md` |
-
-## Output
-
-For preparation or drafting, return the requested ideas, outline, or text. For an edit,
-return the edited text plus a short **What changed** section when useful or requested;
-omit it for copy-only requests. For a detect request, return findings only, each naming
-the pattern with a quoted line and a short fix; do not rewrite or add an unsolicited score.
+- **Plain chat reply:** the answer itself, with no request for a draft and no editing report.
+- **Outline or draft:** the requested ideas, outline or text.
+- **Edit:** the edited text, plus a short **What changed** section when useful or asked for.
+  Leave it out when he wants only the finished text.
+- **Detect:** findings only, each naming the pattern, quoting the line and giving a short fix.
+  Do not rewrite.

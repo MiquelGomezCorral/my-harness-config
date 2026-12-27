@@ -87,36 +87,30 @@ test("review is a thin router and code-quality owns its language references", ()
 
 })
 
-test("writing skill owns prose with two always-read references and two opt-in ones", () => {
+test("writing skill routes by kind of text with an opt-in paper part", () => {
   const skill = read("config/skills/writing/SKILL.md")
-  const natural = read("config/skills/writing/references/natural-writing.md")
+  const phrases = read("config/skills/writing/references/ai-phrases.md")
   const profile = read("config/skills/writing/references/voice-profile.md")
 
   match(skill, /^name: writing$/m)
-  match(skill, /^## Read these two first$/m)
-  match(skill, /references\/natural-writing\.md/)
-  match(skill, /references\/voice-profile\.md/)
+  match(skill, /Read the part for the kind of text/)
   match(skill, /only when the request is a paper, thesis, or\s+formal report/)
-  match(skill, /references\/academic\.md/)
-  match(skill, /references\/latex\.md/)
-  match(skill, /Ask who this is for and where\s+it will be published only when/)
 
-  for (const reference of ["natural-writing.md", "voice-profile.md", "voice-interview.md", "academic.md", "latex.md"]) {
+  for (const reference of ["chat.md", "pages.md", "short-texts.md", "ai-phrases.md", "voice-profile.md", "voice-interview.md", "paper.md", "paper-figures.md", "latex.md"]) {
+    match(skill, new RegExp(`references/${reference}`))
     ok(
       statSync(join(root, `config/skills/writing/references/${reference}`), { throwIfNoEntry: false }),
       `missing reference: ${reference}`,
     )
   }
 
-  match(natural, /Preserve coverage/)
-  match(natural, /Do not introduce new AI patterns/)
-  match(natural, /must pass the same contextual checks it applies/)
-  match(natural, /Keep genre and audience intact/)
+  match(phrases, /Preserve coverage/)
+  match(phrases, /Do not introduce new AI patterns/)
+  match(phrases, /must pass the same contextual checks it applies/)
+  match(phrases, /Keep genre and audience intact/)
   for (const prefix of ["content-", "language-", "style-", "comm-", "filler-", "voice-"]) {
-    match(natural, new RegExp(`\`${prefix}[a-z-]+\``))
+    match(phrases, new RegExp(`\`${prefix}[a-z-]+\``))
   }
-  match(natural, /^Start at 100\./m)
-  match(natural, /Below 70: many deductions/)
 
   match(profile, /^## How to apply this profile$/m)
   for (const tier of ["HARD RULE", "STRONG TENDENCY", "LIGHT PREFERENCE"]) {
@@ -128,7 +122,6 @@ test("writing skill owns prose with two always-read references and two opt-in on
   match(profile, /calibrate rhythm, not to be quoted back/)
 
   const interview = read("config/skills/writing/references/voice-interview.md")
-  match(skill, /references\/voice-interview\.md/)
   ok(
     profile.split("\n").length < 200,
     `compressed voice profile must stay short, got ${profile.split("\n").length} lines`,
@@ -145,33 +138,6 @@ test("writing skill owns prose with two always-read references and two opt-in on
     !statSync(join(root, "config/skills/writing/evals"), { throwIfNoEntry: false }),
     "writing must not carry evals",
   )
-})
-
-test("writing score example totals agree with its individual impacts and formula", () => {
-  const natural = read("config/skills/writing/references/natural-writing.md")
-  const rules = [...natural.matchAll(/^- \*\*`([a-z-]+)` \((HIGH|MEDIUM|LOW)\):/gm)]
-  strictEqual(rules.length, 30)
-  strictEqual(new Set(rules.map(rule => rule[1])).size, 30)
-  for (const [id, impact] of [
-    ["content-notability", "MEDIUM"],
-    ["language-contractions", "LOW"],
-    ["style-title-case", "LOW"],
-  ]) {
-    strictEqual(rules.find(rule => rule[1] === id)?.[2], impact)
-  }
-
-  const rows = [...natural.matchAll(/^(\w+) +\| +(\d+)\/(\d+)\/(\d+) +\| +(\d+)\/(\d+)\/(\d+) *$/gm)]
-  const categories = rows.filter(row => row[1] !== "Overall")
-  deepStrictEqual(categories.map(row => row[1]), ["Content", "Language", "Style", "Communication", "Filler", "Voice"])
-  const overall = rows.find(row => row[1] === "Overall")
-  ok(overall)
-  const scores = natural.match(/^Score +\| +(\d+) +\| +(\d+) *$/m)
-  ok(scores)
-  for (const [side, offset] of [[1, 2], [2, 5]]) {
-    const counts = [0, 1, 2].map(index => categories.reduce((sum, row) => sum + Number(row[offset + index]), 0))
-    deepStrictEqual(overall.slice(offset, offset + 3).map(Number), counts)
-    strictEqual(Number(scores[side]), Math.max(0, 100 - 3 * counts[0] - counts[1]))
-  }
 })
 
 test("git skill owns five actions that resolve repository rules first", () => {
@@ -465,7 +431,6 @@ test("Codex TOML agents use native fields and preserve all roles", () => {
   doesNotMatch(config, /^\[mcp_servers\./m)
   deepStrictEqual(Object.keys(JSON.parse(read("config/mcp.json")).mcpServers).sort(), ["btca", "codegraph", "searxng"])
   match(config, /^web_search = "live"$/m)
-  match(config, /^skills\.config = \[\{ name = "writing", enabled = false \}\]$/m)
   match(read("config/skills/super-agent/SKILL.md"), /at most three workers of its own at once/)
   match(read("config/skills/super-agent/references/routing.md"), /--sandbox danger-full-access --ask-for-approval never/)
   match(read("config/skills/super-agent/references/routing.md"), /95% or more of any window/)

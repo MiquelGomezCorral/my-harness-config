@@ -25,7 +25,7 @@ page, which shows it within a few seconds without a reload.
 | Correction | `--slice <slice-id> --reopen <step>` or `--slice <slice-id> --active build-review.fix-recheck`, with `--current "Fixing <finding>"` |
 | Gate | `--set human-decision="<decision> <page URL>"`, then `--set human-decision=None` after the answer; mark the gate's step `--done` (after `--slice <slice-id>` for a slice step); add `--append approval=<json>` only from the real approval |
 | Blocker | `--slice <slice-id> --blocked <step> --append slice.blocker="<what blocks>"`; remove it with `--slice <slice-id> --resolve-slice-blocker "<exact text>"` |
-| Attention item | `--append attention="login: <what the user must do>"`; resolve with `--resolve-attention "<exact text>"` |
+| Attention item | `--append attention="login: <what the user must do>"`; resolve with `--resolve-attention "<exact text>"`. An open question that can wait is an attention item too, with the `question:` prefix |
 | Resume | check real worker and Git state first, then `--slice <slice-id> --current "Resumed: <state>" --next "<what follows>"`, or the same without `--slice` for the wave |
 | Close | `--done close-wave.<step>`, `--append evidence.lesson="<lesson>"`, `--note "Wave closed: <result>"` |
 

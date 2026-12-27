@@ -287,31 +287,32 @@ bootstrap does not install: run `npm install -g @excalidraw/cli` to enable it.
 
 ### Attribution
 
-The `writing` skill's natural-writing rules merge two upstream sources:
+The `writing` skill reads one part per kind of text (chat, pages, short texts, and papers). Its
+catalogue of AI phrases, `config/skills/writing/references/ai-phrases.md`, merges two upstream
+sources:
 
 - [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop/blob/main/skills/no-ai-slop/SKILL.md)
   (MIT) — editing principles, voice preservation, pattern list.
 - [Humanize by Rich Tabor](https://github.com/richtabor/agent-skills/tree/main/skills/humanize),
   also listed as `natural-writing-humanizer` on MCP Market, derives its catalogue from
   [Wikipedia's "Signs of AI writing"](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
-  (WikiProject AI Cleanup, CC BY-SA) — rule identifiers, individual reference impacts,
-  scoring framework, and the coverage, no-new-patterns, and genre safeguards.
+  (WikiProject AI Cleanup, CC BY-SA) — rule identifiers, individual reference impacts, and the
+  coverage, no-new-patterns, and genre safeguards.
 
 The adaptation treats patterns as contextual heuristics, retaining source exceptions and
 the writer's preferences. It uses individual reference impacts instead of Humanize's
-inconsistent category-level summary. Its optional score retains the HIGH/MEDIUM deductions,
-treats LOW findings as advisory, avoids duplicate deductions, and measures checklist
-findings only; it is not a validated quality or authorship measure.
+inconsistent category-level summary.
 
 The personal voice profile is built from Miquel's own 100-question interview, using the
 interview and anti-overfitting method in [Ruben Hassid's "I am just a text file"](https://ruben.substack.com/p/i-am-just-a-text-file).
 
 That full interview is stored verbatim at
 `config/skills/writing/references/voice-interview.md` (100 questions, 7 sections, plus
-the post-interview calibration). It is the source material. The operating profile the
-agent reads by default is the compressed `voice-profile.md`, which carries only the rules,
-the boundaries, the quick reference card, and the anti-overfitting guide. The upstream
-article link above is the standing reference for regenerating or extending the interview.
+the post-interview calibration). It is the source material. The operating profile is the
+compressed `voice-profile.md`, read for text that goes out under Miquel's name and not for every
+text. It carries only the rules, the boundaries, the quick reference card, and the
+anti-overfitting guide. The upstream article link above is the standing reference for
+regenerating or extending the interview.
 
 The `test-audit` skill adapts [OpenClaw's `test-audit`](https://github.com/openclaw/openclaw/blob/main/.agents/skills/test-audit/SKILL.md)
 (MIT, OpenClaw Foundation). Its value bar, junk patterns, retention bar, candidate evidence,

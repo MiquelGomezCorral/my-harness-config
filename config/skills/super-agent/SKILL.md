@@ -52,7 +52,7 @@ Resolve the environment's own lifecycle before choosing anything else:
 ## Delegate or not
 
 The human-facing root does small, scoped work itself and delegates anything bigger, so it
-stays available to the user. Fan out to several workers only when independent scopes or
+stays available to the user. The test: more than one file to change, or more than a few minutes, goes to a worker. Fan out to several workers only when independent scopes or
 perspectives are useful. Prefer one worker for a
 small task, a dependency chain, one slow external operation, or repeated mutation of the
 same state. Never delegate to satisfy a roster.
@@ -196,6 +196,12 @@ Every automatic launch packet follows the one template in `references/routing.md
   runtime or grant limit still applies on top.
 
 ## Report
+
+A worker's report: result first, then what you checked, what is left, and any blocker, in
+plain words and under 25 lines; every ID or path with what it is; no raw tool output. A
+deliverable the task asks for, or a block a rule asks for whole, follows those lines and
+does not count toward them. The route, the effective model and thinking, any fallback,
+serialization and missing coverage stay in. Ends with `Memory candidates:` or `none`.
 
 Report the catalog role, harness, exact model, thinking, and effective values for every
 worker, plus every fallback, local serialization, missing coverage, and verification gap. Distinguish

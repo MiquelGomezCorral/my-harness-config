@@ -1,32 +1,4 @@
-# Natural writing
-
-Guidance for shaping ideas, outlining, drafting, editing, and reviewing prose. Apply it
-throughout the writing process. Two upstream sources are merged here so
-every pattern has exactly one owner instead of two lists. Attribution lives in the
-repository README, not in this file.
-
-## Choose the job
-
-**Prepare.** Help shape an idea or outline. Identify the reader, purpose, available facts,
-and gaps that matter. Build a structure that serves the requested piece.
-
-**Draft.** Write from the request, notes, and supported facts. Use these principles while
-composing; no existing draft is required. Do not invent evidence to make the text specific.
-Clearly labelled hypothetical illustrations may explain a supported concept; never present
-them as real observations, measurements, or personal experience.
-
-**Edit.** The user shares a draft to fix. Make the minimum effective edit with the rules
-below. Explain material changes briefly unless the user wants only the finished text.
-
-**Detect.** The user asks whether a piece is AI slop, or asks to audit, scan, or flag a
-draft without rewriting it. Name each pattern that causes a contextual problem, quote the line,
-and give the fix in a few words. Do not rewrite, add an unsolicited score, or guess whether
-AI wrote it. A pattern alone does not establish authorship or poor writing.
-
-Infer the stage, audience, format, and purpose from the request and context. Ask only when
-missing information materially changes the result. Request a draft only when the user wants
-that draft edited or inspected and it is unavailable. For ordinary assistant replies,
-compose the answer directly without requesting a draft or adding an editing report.
+# AI phrases
 
 ## Use judgment before patterns
 
@@ -62,63 +34,6 @@ improves.
 - Do not introduce new AI patterns. The output must pass the same contextual checks it applies.
   Common traps: "Here's the thing:", "It's not about X, it's about Y", and formulaic hooks
   that try to sound casual.
-
-## Writing and editing principles
-
-- **Preserve the writer's real voice.** First notice the draft's vocabulary, cadence,
-  bluntness, humor, uncertainty, digressions, and level of polish. Keep the traits that feel
-  personal to the writer. Do not make every paragraph equally tidy, and do not rewrite
-  distinctive lines merely for consistency.
-- **Make the minimum effective edit.** Fix AI patterns, errors, repetition, and unclear
-  passages. Leave strong human sentences alone. A rough draft with a real voice should still
-  sound like the same person after editing.
-- **Lead with the point when the setup adds nothing.** Cut generic throat-clearing. Keep a
-  personal aside, story, or admission when it creates context, tension, or character.
-- **Front-load only when it improves clarity.** Put conclusions early when that helps the
-  reader. Do not force every section and paragraph into the same point-detail-background
-  shape.
-- **Keep the user's meaning.** Do not manufacture factual claims, results, or the writer's
-  opinions. Keep hypothetical illustrations clearly hypothetical. Ask about uncertainty
-  only when resolving it materially changes the result.
-- **Open it up, do not dumb it down.** Keep the substance, nuance, and precision. Strip out
-  only what makes it hard to read: unexplained jargon, needless abstraction, and tangled
-  structure. Keep precise technical terms and explain them when the reader needs it.
-- **Make agency clear when it matters.** Prefer active voice when it makes responsibility
-  or action clearer. "The parser rejects invalid input" is clear with a technical subject.
-  Keep passive voice when the actor is unknown, irrelevant, or the recipient is the focus.
-  Never invent an actor to make a sentence active.
-- **Make every sentence earn its place.** Cut empty qualifiers and throat-clearing. Keep
-  phrases such as "I think," "maybe," or "to be honest" when they express real uncertainty,
-  self-awareness, or the writer's spoken rhythm.
-- **Untangle sentences without flattening the cadence.** Split sentences and paragraphs when
-  they are genuinely hard to follow. Keep longer spoken sentences, fragments, and changes in
-  pace when they are clear and characteristic of the writer.
-- **Be concrete and specific.** Prefer supported names, numbers, dates, mechanisms, and
-  examples to abstractions. "The integration improved efficiency" can become "The integration
-  cut deploy time from 40 minutes to 4" only if those measurements are supplied or verified.
-  If evidence is missing, ask, flag the gap, or narrow the claim; never supply plausible data.
-- **Use the portability test.** If a sentence could move unchanged to another person,
-  company, country, or product, check whether it contributes anything here. General principles,
-  definitions, and necessary instructions can still be useful. Cut empty filler or replace it
-  with supported detail specific to this subject.
-- **Support the interpretation.** Let facts, actions, examples, and consequences carry the
-  emphasis. Cut commentary that labels a point important, surprising,
-  subtle, or obvious instead of demonstrating why. If the surrounding prose already shows the
-  point, trust the reader and delete redundant commentary. Keep an explanation of why a
-  distinction matters when it helps the reader understand or act.
-- **Protect the specific fact.** Do not smooth a useful detail into generic importance. "The
-  tool significantly improves engineering productivity" can become "The tool cut review time
-  from 30 minutes to 8" only when that measurement is supported.
-- **Make verbs do the work.** Replace weak verb phrases with direct verbs. "Made a decision"
-  becomes "decided." "Has the ability to" becomes "can."
-- **Know the job.** Before structure or word choice, know what the piece is trying to do and
-  who it is for.
-- **Preserve useful edge and character.** Keep strong opinions, blunt language, humor,
-  profanity, self-interruptions, and honest admissions when they belong to the writer. Do not
-  replace them with safer or more professional wording.
-- **Keep structure unless it hurts the piece.** Preserve the writer's progression and
-  detours when they carry personality. Explain material reorganization when a change report
-  is appropriate; respect requests for only the finished text.
 
 ## Words to cut
 
@@ -268,7 +183,7 @@ that fails the contextual test above; a justified use is not a violation.
 ### Patterns with no upstream id
 
 These come from the editing source and have no upstream rule id. Their local impact is
-noted beside each pattern. Apply the same contextual test and scoring rules.
+noted beside each pattern. Apply the same contextual test.
 
 - **Colon reveals (Style, MEDIUM).** A noun phrase, a colon, then a lowercase dramatic
   reveal: "The detail that makes it work: a separate agent grades it." "The best part: it
@@ -294,69 +209,7 @@ noted beside each pattern. Apply the same contextual test and scoring rules.
   on a concrete sentence already in the draft. If the ending needs more closure, add a plain
   takeaway or next action supported by the piece.
 
-## Scoring
-
-Optional. Include a score only when requested or when a before/after comparison is the
-requested result. This is an editorial heuristic for this checklist, not a validated measure
-of quality, authenticity, authorship, or fidelity to Miquel's voice.
-
-Start at 100. Subtract 3 points for each HIGH-impact violation and 1 point for each
-MEDIUM-impact violation, using the individual rule impacts above. LOW-impact findings are
-advisory and do not lower the score. The minimum is 0: `score = max(0, 100 - 3H - M)`.
-
-Count only occurrences that fail the contextual test. Count each offending passage once,
-under the most relevant pattern; if multiple patterns apply, use the highest impact and
-note the overlap without another deduction. Count a repeated cadence across several
-sentences as one passage, not a penalty per sentence. Explain findings with locations and
-reasons, including LOW findings. Never penalize a justified use or optimize prose solely to
-increase its score. Compare the same piece before and after; raw counts favor short texts,
-so scores across pieces of different lengths or genres are not directly comparable.
-
-For an edit, report before and after. For a requested assessment without rewriting, report
-the current text only. Category rows show counts, not separate scores; the example below
-has `H=3, M=4` before and `H=0, M=1` after.
-
-```
-Category        | Before H/M/L | After H/M/L
-----------------|--------------|------------
-Content         | 2/0/0        | 0/0/0
-Language        | 1/1/1        | 0/0/1
-Style           | 0/2/1        | 0/0/1
-Communication   | 0/0/0        | 0/0/0
-Filler          | 0/1/0        | 0/1/0
-Voice           | 0/0/0        | 0/0/0
-----------------|--------------|------------
-Overall         | 3/4/2        | 0/1/2
-Score           | 87           | 99
-```
-
-Reading the result (local descriptive bands, not calibrated thresholds):
-
-- 95-100: few deductions under this checklist.
-- 85-94: some issues to inspect.
-- 70-84: several issues to inspect.
-- Below 70: many deductions; inspect length, repeated patterns, and the actual findings.
-
-A high score does not establish that claims are true, useful, or written in the right voice.
-
-## Workflow
-
-1. Read the request and available material; read the full draft when one exists. Identify
-   the stage, core point, reader, genre, factual boundaries, and voice traits to preserve.
-2. For preparation, shape the idea or outline around supported material and flag important
-   gaps. For drafting, compose from that material with the principles above.
-3. For detection, inspect contextual problems, return the findings from **Choose the job**,
-   and stop. Do not rewrite; include a score only if explicitly requested.
-4. For editing, make the minimum effective changes. Preserve useful structure and voice.
-5. Check your own output against the constraints and relevant self-check items below.
-   Correct substantive failures and re-check; do not keep rewriting justified style choices
-   to make every surface pattern disappear.
-6. Return the requested ideas, outline, draft, or findings. For an edit, add a short **What
-   changed** section when useful or requested, unless the user wants only the finished text.
-   Add the optional score report only under **Scoring**. Drafting a response for Miquel's
-   review does not require a separate approval; publication or delivery under his name does.
-
-### Self-check
+## Self-check
 
 Use the relevant checks at every stage. Apply the same exceptions as the rules above;
 this checklist does not turn contextual guidance into bans.
@@ -379,5 +232,4 @@ this checklist does not turn contextual guidance into bans.
 - Does the text sound natural for this writer and reader when read aloud, without forced
   personality, copied signature phrases, or generic flourishes?
 - For detection, does each finding quote a contextual problem and suggest a short fix,
-  without rewriting, guessing authorship, or adding an unsolicited score? If a score was
-  requested, do the counts and arithmetic agree, with overlaps counted once?
+  without rewriting, guessing authorship, or adding an unsolicited score?

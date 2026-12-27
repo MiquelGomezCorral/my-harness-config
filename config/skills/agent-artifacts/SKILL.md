@@ -17,6 +17,10 @@ follows it: a card's `inset`, a decision's `technical`, a finding's fields, an `
 block, a plan page's `technical`. Never open with mechanics or terms the reader must
 already know.
 
+A plan page follows the same parts as the result page: [plan-page.md](references/plan-page.md)
+maps each part to its brief field, with mechanics in folded `details` and a `technical` string
+one plain line or left out.
+
 ## When a page earns its place
 
 The human-facing agent filters what reaches the user and in what form. Workers return

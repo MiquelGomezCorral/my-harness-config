@@ -1,11 +1,10 @@
 {
   "title": "Preserve saved destinations",
-  "summary": "Keep the existing return flow working while accepting a saved destination.",
+  "summary": "Keep the existing return flow working while accepting a saved destination. One question waits for you.",
   "requirements": [
     {
       "id": "R1",
-      "text": "A saved destination reaches the existing return path.",
-      "slices": ["S1"]
+      "text": "A saved destination reaches the existing return path."
     },
     {
       "id": "R2",
@@ -22,7 +21,7 @@
     {
       "title": "Support saved destinations",
       "description": "Accept the saved destination through the existing return path.",
-      "technical": "After validation succeeds, the handler uses the existing return route. It does not add a separate redirect path.",
+      "technical": "After validation succeeds, the saved destination follows the existing return route, with no second redirect path.",
       "icon": "workflow"
     }
   ],
@@ -37,20 +36,20 @@
       "description": "The requested destination reaches the existing return path."
     }
   ],
-  "boundary": "Code changes and focused checks only. Deployment needs separate approval.",
+  "boundary": "Code changes and focused checks only. Deployment needs separate approval.\n\nYour steps:\n\n1. Answer the question about an absent saved destination.\n2. Approve the plan, or say what to change.\n\nThen the agents make both changes and run the focused checks.\n\nHousekeeping: nothing is left running.",
   "risks": [
     {
       "title": "Caller behavior may differ",
       "description": "The full plan names the callers that need separate verification.",
-      "technical": "A saved value could take a shortcut that current callers do not use. Check both paths before treating the shared behavior as verified."
+      "technical": "A saved value could skip a check that current callers use, so check both paths before trusting the shared behavior."
     }
   ],
   "risksIntro": "The main confidence gap is whether saved and caller-provided values follow the same checks across all callers.",
   "questions": [
     {
-      "title": "Confirm missing-value behavior",
-      "description": "Should an absent saved destination keep the existing fallback?",
-      "technical": "The return description covers valid saved values, so confirm this branch instead of inferring it."
+      "title": "Should an absent saved destination keep the existing fallback?",
+      "description": "Keeping the fallback leaves the return path unchanged for an absent saved value; dropping it would be a change this plan does not cover. The agent proposes keeping it: the plan describes it as current behavior, and the evidence covers only valid saved values.",
+      "technical": "The planned verification checks the existing fallback too."
     }
   ],
   "details": {

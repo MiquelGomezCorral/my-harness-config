@@ -1,7 +1,7 @@
 {
   "eyebrow": "Audit · 2026-10-06",
   "title": "Login flow audit",
-  "subtitle": "Four checks against the expected behavior; two need attention.",
+  "subtitle": "Expired sessions looped between the login page and home; that is fixed. The lockout message does not say when to try again. Three things wait for you: accept the fix, pick the new wording, and allow one missing check.",
   "statuses": {
     "ok": {
       "label": "As expected",
@@ -32,8 +32,8 @@
         {
           "type": "list",
           "items": [
-            "**Expired sessions loop:** users with an expired cookie bounce between `/login` and `/home`.",
-            "**Error copy is unclear:** the lockout message does not say when to retry."
+            "**Expired session redirect fixed:** an expired cookie now goes to the login page once.",
+            "**Lockout message still unclear:** it does not say when to try again."
           ]
         }
       ]
@@ -41,27 +41,27 @@
     {
       "id": "findings",
       "title": "Findings",
-      "intro": "Most important first. Click a row to open it.",
+      "intro": "One serious problem, fixed, and one smaller one that waits for your wording. Click a row to open it.",
       "blocks": [
         {
           "type": "findings",
           "items": [
             {
               "id": "F1",
-              "title": "Expired session redirect loop",
-              "status": "bad",
+              "title": "Expired session redirect loop fixed",
+              "status": "ok",
               "fields": [
                 {
                   "label": "What we did",
-                  "text": "Logged in, waited for the cookie to expire, reloaded `/home`."
+                  "text": "Fixed the guard, then reloaded the home page with an expired cookie."
                 },
                 {
                   "label": "Expected",
-                  "text": "One redirect to `/login`."
+                  "text": "One redirect to the login page."
                 },
                 {
                   "label": "What happened",
-                  "text": "Five redirects, then the browser stopped the loop."
+                  "text": "One redirect to the login page. Before the fix, five redirects, then the browser stopped the loop."
                 }
               ],
               "quotes": [
@@ -73,16 +73,20 @@
             },
             {
               "id": "F2",
-              "title": "Lockout after five failed attempts",
-              "status": "ok",
+              "title": "Lockout message does not say when to retry",
+              "status": "bad",
               "fields": [
                 {
+                  "label": "What we did",
+                  "text": "Checked the message after five failed attempts."
+                },
+                {
                   "label": "Expected",
-                  "text": "Lock for 15 minutes after five failures."
+                  "text": "Lock for 15 minutes after five failures and say when to retry."
                 },
                 {
                   "label": "What happened",
-                  "text": "Locked on the fifth failure."
+                  "text": "Locked on the fifth failure, but the message did not say when to retry."
                 }
               ]
             }
@@ -92,22 +96,22 @@
           "type": "figure",
           "src": "loop.svg",
           "source": "loop.excalidraw",
-          "title": "F1: the redirect loop",
-          "caption": "The guard sends an expired session to `/login`, which sends it straight back."
+          "title": "The redirect loop before the fix",
+          "caption": "The guard sent an expired session to the login page, which sent it straight back."
         }
       ]
     },
     {
       "id": "evidence",
       "title": "Live evidence",
-      "intro": "Each live test, what it produced, and the commit or snapshot it ran on. A test with no evidence stays red.",
+      "intro": "Each live check, what it showed, and where it ran. A check with no evidence stays visible in red.",
       "blocks": [
         {
           "type": "findings",
           "items": [
             {
               "id": "L1",
-              "title": "Expired session sends the user to `/login` once",
+              "title": "Expired session sends the user to the login page once",
               "status": "ok",
               "fields": [
                 {
@@ -122,12 +126,12 @@
             },
             {
               "id": "L2",
-              "title": "Lockout message names the retry time",
+              "title": "Lockout ends after 15 minutes",
               "status": "no-evidence",
               "fields": [
                 {
                   "label": "Ran on",
-                  "text": "Commit `a1b2c3d`"
+                  "text": "Not run yet"
                 },
                 {
                   "label": "Evidence",
@@ -140,14 +144,14 @@
         {
           "type": "figure",
           "src": "expired-session.png",
-          "title": "L1: after one redirect",
-          "caption": "The browser lands on `/login`."
+          "title": "After one redirect",
+          "caption": "The browser lands on the login page."
         },
         {
           "type": "figure",
           "src": "expired-session.webm",
-          "title": "L1: reload with an expired cookie",
-          "caption": "Reload `/home` with an expired cookie."
+          "title": "Reload with an expired cookie",
+          "caption": "Reload the home page with an expired cookie."
         }
       ]
     },
@@ -164,14 +168,24 @@
           ],
           "rows": [
             [
-              "Fix the redirect guard",
-              "Backend",
-              "Blocks every user with an old cookie"
+              "1. Accept the redirect fix, or say what to correct",
+              "You",
+              "Covers the redirect fix, not the lockout message"
             ],
             [
-              "Rewrite lockout copy",
-              "Product",
-              "Users retry too early"
+              "2. Pick the new lockout message: \"Too many attempts. Try again in 15 minutes.\" or write your own",
+              "You",
+              "People then know when to return"
+            ],
+            [
+              "3. Allow one live check that the lockout ends after 15 minutes",
+              "You",
+              "Shows the lock really opens again"
+            ],
+            [
+              "After your answers: change the message and run that check",
+              "Agent",
+              "Closes both open points"
             ]
           ]
         }

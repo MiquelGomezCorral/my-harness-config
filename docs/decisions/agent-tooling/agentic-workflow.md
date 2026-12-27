@@ -124,7 +124,8 @@ slices with inspectable verification and explicit human authority across project
   layout, icons, and expandable detail; agents supply content and useful artifacts. The
   complete Markdown specification remains authoritative.
 - Plan explanations prioritize understanding over maximum compression. State the purpose
-  or consequence first, then show useful deeper explanation without another disclosure.
+  or consequence first, then one plain line of deeper explanation without another
+  disclosure; mechanics go in the page's folded sections.
   Explain concrete behaviour, relevant scenarios, stopping conditions, cost, and tradeoffs
   when they help the human judge the change; do not force every item into one template.
 - Authors give actions and risks context and make deeper sections easy to choose through
@@ -290,3 +291,6 @@ diagram comprehension remains Review-only.
 - 2026-10-08: Added `excalidraw-draw` for clean and free-form Excalidraw drawings rendered
   with the official CLI; its drawing worker may render and lint inside its output directory
   to review its own work.
+- 2026-12-26: A plan page keeps one plain line of deeper explanation visible and folds the
+  mechanics (file lists, commands, code places), after the user said which parts of a plan
+  they read.
