@@ -317,9 +317,11 @@ delivered screen itself. An app that will not start means blocked, not done.
   clicks to each state, the languages, whether the dark theme follows the OS preference or has its
   own toggle, and a base build or URL when there is one. At noticeable and big, outside a
   workflow, the builder runs `scripts/check-ui.mjs` itself only to re-check a fix. It fixes every
-  new finding and pastes the checker's fenced `UI checker findings` block into its final report
-  word for word, even when it shortens everything else, then says what it did about each line. It
-  never drops, merges or rewords a line, old ones included. Inside a workflow the review round
+  new finding and pastes the checker's fenced `UI checker findings` block into its report to its
+  parent word for word, even when it shortens everything else, then says what it did about each
+  line. It never drops, merges or rewords a line, old ones included. The human-facing agent keeps
+  the block out of its reply to the user: one plain line on what was fixed and what is still open,
+  and the full list only when the user asks. Inside a workflow the review round
   runs these checks, as the [coding loop](../../workflow/references/coding-loop.md) says.
 - **Methods:** `scripts/check-ui.mjs` (`../scripts/` from this file) measures the matrix in
   headless Chromium after motion ends (see Motion timing) and prints one line per finding with
