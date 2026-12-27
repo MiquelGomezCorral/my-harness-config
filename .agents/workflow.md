@@ -45,7 +45,7 @@ processes, including the orchestrator. Validate the routing-related skills, then
 
 In a disposable Git repository, confirm the configured custom agents and migrated skills are
 discoverable, invoke one migrated command-equivalent skill, run one native reviewer,
-invoke explicit Vault search, and observe the configured lifecycle hooks.
+and observe the configured lifecycle hooks.
 For the new workflow, separately run the documented brief-fix, dependent two-slice, and
 interrupted-slice scenarios with explicit bounded authorization. Validate the chosen
 application's actual flow, expected result, and runnable test path before claiming a

@@ -406,6 +406,7 @@ common_install_shared() {
   common_prepare_portable_skills
   common_link_ocr
   common_link_managed "$COMMON_ROOT/config/bin/explore.py" "$HOME/.local/bin/explore"
+  common_link_managed "$COMMON_ROOT/config/bin/memory.py" "$HOME/.local/bin/memory"
   common_prepare_serpapi_key_folder
   if $searxng_enabled; then
     common_install_searxng

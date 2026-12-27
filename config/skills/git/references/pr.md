@@ -16,8 +16,8 @@
    When a template directory holds several templates, use the template index the packet
    supplies; otherwise read each template and build one: a line per file with what it is
    for, when to use it, and any useful insight. Pick the template that matches the plan's
-   change, ask the parent when none clearly fits, and return the index as a memory
-   candidate for `workflow.md` so later packets carry it.
+   change, ask the parent when none clearly fits, and return the index as a memory candidate
+   under the global memory policy.
 5. Create a draft pull request, or refresh the existing one without changing its draft or
    ready state.
 6. Take the goal and user-facing outcome from the plan and request; ground every factual

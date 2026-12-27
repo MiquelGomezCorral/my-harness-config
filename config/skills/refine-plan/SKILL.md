@@ -99,7 +99,8 @@ Record slice order, dependencies, per-slice scope and exclusions, `Covers: R..`,
 or `none`),
 `Size guess:` (changed lines, counted as the coding loop's *Size the review* counts them),
 `UI impact: none|low|noticeable|big` with a one-line reason (the expected level, sized as
-code-quality `ui.md` says; each review round re-sizes it), owners,
+code-quality `ui.md` says; each review round re-sizes it), `Flow map: none` or the link to its
+map on the plan page (code-quality `ui-flow-map.md`), owners,
 checks, samples, tool availability, review preset, acceptance evidence, required
 artifacts with editable source and preview paths, human gates, and known starting
 revisions; for later slices state the accepted-predecessor-head rule instead. Record

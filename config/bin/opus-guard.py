@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""Claude Code PreToolUse hook: hold Opus sessions to three files per message and to no browser tools.
+"""PreToolUse hook: hold sessions to three files per message and no browser tools unless their role frees them.
 
-Applies only when the session's model contains `opus`. A main session reads its model from the newest
-API request its transcript logs; a native helper reads it from its own `subagents/agent-<id>.jsonl`.
-The fourth distinct file read in one human message is denied, and so is every browser or desktop tool;
-each reason names the way out. `agent-guard unlock reads` or `agent-guard unlock browser` lifts one for
-the session, and `agent-guard lock reads` or `agent-guard lock browser` restores it. The command itself is
-denied as its receipt. Set AGENT_GUARD=off to skip the guard.
-Any problem reading the hook input, the transcript or the state allows the call.
+A first message with a `Catalog role:` line other than `sub_orchestrator` is free, whether main agent
+or helper; no role line or `sub_orchestrator` is held. A helper reads its own `subagents/agent-<id>.jsonl`.
+`agent-guard unlock reads|browser|models [N|all]` lifts one for the user's next N typed messages, counting the
+unlock's own message as number 1, or the whole session, only on the user's explicit words; `agent-guard lock`
+restores it; the command denies itself as the receipt. Set AGENT_GUARD=off to skip; any read error allows the call.
 """
 
 import fcntl
@@ -25,14 +23,17 @@ from collections.abc import Callable, Iterator
 CHUNK = 256 * 1024
 PRUNE_AFTER = 7 * 24 * 3600
 READ_BUDGET = 3
+DEFAULT_LIFT = 3
+MAX_LIFT = 20
 STATE_DIR = pathlib.Path(os.environ.get("XDG_STATE_HOME") or pathlib.Path.home() / ".local/state") / "agent-guard"
 SKILLS_DIR = pathlib.Path(os.environ.get("CLAUDE_CONFIG_DIR") or pathlib.Path.home() / ".claude") / "skills"
-GUARD_COMMANDS = {
-    "agent-guard unlock reads": ("unlock", "reads"),
-    "agent-guard unlock browser": ("unlock", "browser"),
-    "agent-guard lock reads": ("lock", "reads"),
-    "agent-guard lock browser": ("lock", "browser"),
-}
+MEMORY_ROOT = os.path.realpath(os.path.expanduser(os.environ.get("AGENT_MEMORY_HOME") or "~/Knowledge"))
+RECEIPT = "No agent-guard binary exists; this denial is the receipt."
+USAGE = (
+    f"Usage: agent-guard unlock reads|browser|models [1-{MAX_LIFT}|all] or agent-guard lock reads|browser|models. "
+    + RECEIPT
+)
+GUARD_COMMAND = re.compile(r"(unlock|lock) (reads|browser|models)(?: (all|[0-9]+))?")
 BROWSER_TOOLS = (
     "mcp__claude-in-chrome__",
     "mcp__Claude_Browser__",
@@ -86,9 +87,17 @@ BROWSER_LIB = re.compile(
     r"|(?m:^)[ \t]*(?:from|import)\s+(?:playwright|puppeteer)\b"  # Python's unquoted import, at a line start so prose does not match
     r"|\b(?:chromium|firefox|webkit)\.launch"
 )
+# Twin of the role parse in config/bin/agent-model-guard.py; keep both regexes in step.
+ROLE_PLAIN = re.compile(r"(?im)^[^\S\r\n]*(?:\*\*)?Catalog role(?:\*\*)?:(?:[^\S\r\n]|\*)*(\S*)")
+ROLE_ANCHORED = re.compile(r"(?im)^(?:[^\S\r\n]|[*>#-])*Catalog role[*`]*:(?:[^\S\r\n]|\*)*(\S*)")
+HELD = "the human-facing main session, coordinating helpers and no-role helpers"
+LIFT_RULE = (
+    f"for a few of the user's messages ({DEFAULT_LIFT} unless the user gives a number), or the whole session "
+    "when the user says so; only on the user's explicit words."
+)
 BROWSER_REASON = (
-    "Browser and desktop tools are blocked in this Opus session. Hand the task to a computer-controller "
-    "helper. `agent-guard unlock browser` lifts the block only on the user's explicit words."
+    f"Browser and desktop tools are blocked in {HELD}. Hand the task to a computer-controller helper. "
+    "`agent-guard unlock browser` lifts the block " + LIFT_RULE
 )
 
 
@@ -97,17 +106,17 @@ def main() -> None:
         return
     payload = json.load(sys.stdin)
     session_id = str(payload.get("session_id") or "")
+    main_transcript = pathlib.Path(payload["transcript_path"])
+    prompt_id = str(payload.get("prompt_id") or "") or newest(main_transcript, prompt_of)
     tool_input = payload.get("tool_input") or {}
     command = str(tool_input.get("command") or "").strip() if payload.get("tool_name") == "Bash" else ""
-    if command in GUARD_COMMANDS:
-        verb, kind = GUARD_COMMANDS[command]
-        reason = with_state(session_id, lambda state: set_guard(state, verb, kind))
+    words = command.split()
+    if words and words[0] == "agent-guard":
+        reason = guard_command(session_id, words[1:], main_transcript, bool(payload.get("agent_id")))
     else:
-        main_transcript = pathlib.Path(payload["transcript_path"])
-        if "opus" not in current_model(model_transcript(payload, main_transcript)).lower():
+        if not capped(payload, main_transcript):
             return
-        prompt_id = str(payload.get("prompt_id") or "") or newest(main_transcript, prompt_of)
-        reason = with_state(session_id, lambda state: decide(payload, state, prompt_id))
+        reason = with_state(session_id, lambda state: decide(payload, state, prompt_id, main_transcript))
     if reason:
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
@@ -116,18 +125,68 @@ def main() -> None:
         }}))
 
 
-def model_transcript(payload: dict, main_transcript: pathlib.Path) -> pathlib.Path:
-    """Return the transcript that names the model: a helper's own file, or the main session's."""
-    if not payload.get("agent_id"):
-        return main_transcript
-    helper = f"agent-{payload['agent_id']}.jsonl"
-    return main_transcript.parent / str(payload.get("session_id") or "") / "subagents" / helper
+def capped(payload: dict, main_transcript: pathlib.Path) -> bool:
+    """Return whether this main agent or helper is held to the reading and browser rules."""
+    path = main_transcript
+    if payload.get("agent_id"):
+        helper = f"agent-{payload['agent_id']}.jsonl"
+        path = main_transcript.parent / str(payload.get("session_id") or "") / "subagents" / helper
+    return role_capped(first_user_text(path))
 
 
-def decide(payload: dict, state: dict, prompt_id: str) -> str | None:
+def content_of(record: dict):
+    """Return a record's message content, or None."""
+    message = record.get("message")
+    return message.get("content") if isinstance(message, dict) else None
+
+
+def first_user_text(path: pathlib.Path) -> str:
+    """Return the text of the first non-meta user record, or '' when none exists."""
+    with path.open("rb") as file:
+        record = next((item for item in map(parse_record, file)
+                       if item.get("type") == "user" and not item.get("isMeta")), {})
+    content = content_of(record)
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(str(block.get("text") or "") for block in content
+                         if isinstance(block, dict) and block.get("type") == "text")
+    return ""
+
+
+def role_capped(prompt: str) -> bool:
+    """Return whether a launch prompt is held: no Catalog role line or sub_orchestrator."""
+    match = ROLE_PLAIN.search(prompt) or ROLE_ANCHORED.search(prompt)
+    role = match.group(1).strip("`*.,:;").lower() if match else ""
+    return not role or role == "sub_orchestrator"
+
+
+def guard_command(session_id: str, args: list[str], transcript: pathlib.Path, helper: bool) -> str:
+    """Validate and apply an agent-guard command, returning its denial receipt, a refusal or the usage line."""
+    match = GUARD_COMMAND.fullmatch(" ".join(args))
+    if not match:
+        return USAGE
+    verb, kind, value = match.groups()
+    if helper and verb == "unlock" and kind == "models":  # a helper never hears the user
+        return "Only the main session can lift the models check, and only on the user's explicit words."
+    limit: int | None = None
+    if verb == "unlock":
+        if value is None:
+            limit = DEFAULT_LIFT
+        elif value != "all":
+            limit = int(value)
+            if not 0 < limit <= MAX_LIFT:
+                return USAGE
+    elif value is not None:
+        return USAGE
+    return with_state(session_id, lambda state: set_guard(state, verb, kind, limit, transcript))
+
+
+def decide(payload: dict, state: dict, prompt_id: str, transcript: pathlib.Path) -> str | None:
     """Return why this tool call is denied, recording the files it counts, or None to admit it."""
     # A missing message id must not reset the budget: keep the stored one.
     new_prompt(state, prompt_id or state.get("prompt_id", ""))
+    expire_lifts(state, transcript)
     tool = str(payload.get("tool_name") or "")
     tool_input = payload.get("tool_input") or {}
     cwd = str(payload.get("cwd") or os.getcwd())
@@ -137,48 +196,59 @@ def decide(payload: dict, state: dict, prompt_id: str) -> str | None:
     elif tool == "Read":
         opened = [os.path.normpath(os.path.join(cwd, str(tool_input.get("file_path") or "")))]
     if browser and "browser" not in state["unlocked"]:
-        return BROWSER_REASON
+        return BROWSER_REASON + (" The browser lift ended." if "browser" in state["ended"] else "")
     if "reads" in state["unlocked"] or not opened:
         return None
     memory, session_id = memory_dir(cwd), str(payload.get("session_id") or "")
     new = [path for path in dict.fromkeys(opened) if path not in state["files"] and not is_free(path, memory, session_id)]
     if len(state["files"]) + len(new) > READ_BUDGET:
-        return read_reason(state["files"], len(new))
+        return read_reason(state["files"], len(new), "reads" in state["ended"])
     state["files"].extend(new)
     return None
 
 
-def read_reason(files: list[str], new_count: int) -> str:
+def read_reason(files: list[str], new_count: int, lift_ended: bool) -> str:
     """Name the files already read, how many new ones the denied call opens, and the way out of the budget."""
     already = ", ".join(files) or "none"
     noun = "file" if new_count == 1 else "files"
     return (
-        f"Read budget: {READ_BUDGET} distinct files per human message on Opus. Already read: "
-        f"{already}; this call opens {new_count} new {noun}. "
+        f"Read budget: {READ_BUDGET} distinct files per human message in {HELD}. "
+        f"Already read: {already}; this call opens {new_count} new {noun}. "
         "Use `explore \"<question>\" [paths]` for the rest. "
-        "`agent-guard unlock reads` lifts the budget only on the user's explicit words."
+        f"`agent-guard unlock reads` lifts the budget {LIFT_RULE}"
+        + (" The reads lift ended." if lift_ended else "")
     )
 
 
-def set_guard(state: dict, verb: str, kind: str) -> str:
-    """Lift or restore one block for this session and return the receipt that denies the command."""
-    kinds = {*state.get("unlocked", [])}
+def set_guard(state: dict, verb: str, kind: str, limit: int | None, transcript: pathlib.Path) -> str:
+    """Lift or lock one kind for a timed number of typed messages or the session; return the receipt."""
+    ensure_state(state)
+    unlocked, ended = state["unlocked"], state["ended"]
+    if kind in ended:
+        ended.remove(kind)
     if verb == "unlock":
-        kinds.add(kind)
-        receipt = f"unlocked {kind} for this session"
-    else:
-        kinds.discard(kind)
-        receipt = f"locked {kind} again for this session"
-    state["unlocked"] = sorted(kinds)
-    return f"Opus guard: {receipt}. No agent-guard binary exists; this denial is the receipt."
+        unlocked[kind] = None if limit is None else {"limit": limit, "since": newest(transcript, typed_of)}
+        until = "the session" if limit is None else f"{limit} typed user messages"
+        return f"agent-guard: unlocked {kind} for {until}. {RECEIPT}"
+    unlocked.pop(kind, None)
+    return f"agent-guard: locked {kind} again. {RECEIPT}"
+
+
+def ensure_state(state: dict) -> None:
+    """Fill missing fields and convert old session lifts to the map form."""
+    state.setdefault("files", [])
+    state.setdefault("unlocked", {})
+    state.setdefault("ended", [])
+    if isinstance(state["unlocked"], list):
+        state["unlocked"] = dict.fromkeys(state["unlocked"])
 
 
 def new_prompt(state: dict, prompt_id: str) -> None:
-    """Forget the files read in an earlier human message; unlocks last for the whole session, until a lock."""
-    if state.get("prompt_id") != prompt_id:
-        state.update(prompt_id=prompt_id, files=[])
-    state.setdefault("files", [])
-    state.setdefault("unlocked", [])
+    """Start a new prompt, forgetting the earlier files and ended lifts."""
+    ensure_state(state)
+    if state.get("prompt_id") == prompt_id:
+        return
+    state.update(prompt_id=prompt_id, files=[], ended=[])
 
 
 def with_state(session_id: str, act: Callable[[dict], str | None]) -> str | None:
@@ -241,34 +311,50 @@ def newest(path: pathlib.Path, field: Callable[[dict], str]) -> str:
     return ""
 
 
-def current_model(path: pathlib.Path) -> str:
-    """Return the model of the newest API request that names one, else of the newest assistant record."""
-    fallback = ""
-    for record in records_backwards(path):
-        requested = request_model_of(record) if record.get("type") == "api-request" else ""
-        if requested:
-            return requested
-        fallback = fallback or model_of(record)
-    return fallback
-
-
-def request_model_of(record: dict) -> str:
-    """Return the model an API request record names, or an empty string."""
-    params = record.get("params")
-    return str(params.get("model") or "") if isinstance(params, dict) else ""
-
-
-def model_of(record: dict) -> str:
-    """Return the model an assistant record names, or an empty string."""
-    message = record.get("message")
-    return str(message.get("model") or "") if isinstance(message, dict) else ""
-
-
 def prompt_of(record: dict) -> str:
     """Return the human message id of a user record; isMeta records carry a new id mid-message, so skip them."""
     if record.get("type") != "user" or record.get("isMeta"):
         return ""
     return str(record.get("promptId") or "")
+
+
+def typed_of(record: dict) -> str:
+    """Return the message id of a typed user record, skipping reports, peers, summaries and tool results."""
+    if record.get("type") != "user" or record.get("isMeta") or record.get("isCompactSummary"):
+        return ""
+    origin = record.get("origin")
+    if origin is not None and not (isinstance(origin, dict) and origin.get("kind") == "human"):
+        return ""
+    content = content_of(record)
+    if isinstance(content, list) and any(isinstance(block, dict) and block.get("type") == "tool_result" for block in content):
+        return ""
+    return str(record.get("promptId") or "")
+
+
+def typed_since(path: pathlib.Path, since: str, limit: int) -> int:
+    """Count distinct typed message ids newer than `since`, stopping at it or at `limit`."""
+    seen = set()
+    for record in records_backwards(path):
+        prompt_id = typed_of(record)
+        if not prompt_id:
+            continue
+        if prompt_id == since:
+            break
+        seen.add(prompt_id)
+        if len(seen) >= limit:
+            break
+    return len(seen)
+
+
+def expire_lifts(state: dict, transcript: pathlib.Path) -> None:
+    """Expire timed lifts once enough typed messages arrived after the one that set them."""
+    # Twin in agent-model-guard.py: it applies this count to the `models` lift at Agent launches.
+    for kind, lift in list(state["unlocked"].items()):
+        if lift is None:
+            continue
+        if typed_since(transcript, lift["since"], lift["limit"]) >= lift["limit"]:
+            del state["unlocked"][kind]
+            state["ended"].append(kind)
 
 
 def scan_bash(command: str, cwd: str) -> tuple[bool, list[str]]:
@@ -495,9 +581,10 @@ def memory_dir(cwd: str) -> str:
 
 
 def is_free(path: str, memory: str, session_id: str) -> bool:
-    """Return whether the budget skips a path: a harness skill, shared agent memory, or this session's own folder."""
+    """Return whether the budget skips a path: a harness skill, shared memory, repository memory, or this session's own folder."""
     in_session = bool(session_id) and session_id in os.path.dirname(path).split(os.sep)
-    return in_session or path.startswith(str(SKILLS_DIR) + os.sep) or (bool(memory) and path.startswith(memory + os.sep))
+    in_shared_memory = os.path.realpath(path).startswith(MEMORY_ROOT + os.sep)
+    return in_session or path.startswith(str(SKILLS_DIR) + os.sep) or (bool(memory) and path.startswith(memory + os.sep)) or in_shared_memory
 
 
 if __name__ == "__main__":

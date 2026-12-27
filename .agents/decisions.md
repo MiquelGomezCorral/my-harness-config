@@ -33,9 +33,8 @@
   repository configures Codex, Claude Code, Pi, and AGY but installs and authenticates none
   of their CLIs; portable skills may use another harness when the current environment
   documents the orchestration path.
-- Vault Context is explicit-only through the repository adapter. No `UserPromptSubmit`
-  hook performs Vault search, and OpenCode-specific plugin adapters are not installed in
-  Codex.
+- 2026-12-25: The Vault Context plugin was removed; there is no automatic Vault search,
+  and agents search the vault with `memory search` under the shared memory policy.
 - Ponytail is not installed. Its rules are copied into `code-quality` and `review`
   (`docs/decisions/agent-tooling/ponytail.md`).
 - Workmux is not used. Base branches resolve to local `main` or an explicit argument, the

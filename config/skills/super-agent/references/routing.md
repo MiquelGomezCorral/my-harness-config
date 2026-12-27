@@ -42,8 +42,8 @@ Evidence: required file:line, URL, command, or test
 Stop: completion and blocker conditions
 Shell: plain shell commands only, no heredocs or script bodies; write a file, then run it
 Worktrees: every absolute worktree path the worker reads; CodeGraph first (when it explores code)
-Agent memory: the resolved absolute agent-memory path; on any error, before a retry, and when
-  a step drags, grep known-errors.md and workflow.md there and read only the matches
+Agent memory: the resolved absolute memory root (`AGENT_MEMORY_HOME`); on any error, before
+  a retry, and when a step drags, run `memory search "<error text>"` and read only matches
 Report: result first, then what you checked, what is left, and any blocker, in plain
   words and under 25 lines; every ID or path with what it is; no raw tool output. A
   deliverable the task asks for, or a block a rule asks for whole, follows those lines and

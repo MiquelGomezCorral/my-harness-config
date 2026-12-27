@@ -13,8 +13,10 @@ rendered page. The bootstrap installs it globally.
 > **Must, on every UI change.** Size its UI impact and run that level's checks on the running
 > app before saying done (Inspect the running app). Check the main language, then every other
 > shipped language. A state change moves nothing outside the changed part. Elements of one kind
-> share size. Report numbers and what you did not check. Before you write or change HTML, CSS
-> or browser-side JS, search Modern Web Guidance; its section below says when you may skip it.
+> share size. Report numbers and what you did not check. Before saying done, go through
+> [`ui-recurring-misses.md`](ui-recurring-misses.md) as that file says, and report its one line.
+> Before you write or change HTML, CSS or browser-side JS, search Modern Web Guidance; its section
+> below says when you may skip it.
 
 ## Modern Web Guidance
 
@@ -34,8 +36,17 @@ rule, not a required layout.
 
 ### Before you build
 
-- **Reuse the project's system first.** Its components, tokens, icon set and patterns beat
-anything new. If the same detail exists two ways, one of them is a defect.
+- **Reuse the project's system first, and add no second copy.** Its components, tokens, icon set
+and patterns beat anything new. If the same detail exists two ways, one of them is a defect. Before
+you add or change an element, search for every other place that draws it, use or extend what is
+there, and say which component owns it and where it is used. A copy of what you change is part of
+the task, on screens the request did not name too. A second table, list, card or control for the
+same kind of item is a copy even when its columns or options differ. Merge the copies when every
+one shows the same thing with the same look and the merge only swaps each copy for one shared
+component, with no new option beyond what the task needs; otherwise name them in one line and ask.
+After the change, before you say done, run `node <skill folder>/scripts/ui-copies.mjs` and settle
+every line it prints, `new` or `old`, the same way. It misses reworded copies, so it never replaces
+the search by hand.
 - **Name the one job of the screen and its focal element.** Make that win through position,
 weight or space; demote everything else.
 - **Build with real content.** Longest and shortest titles, a missing description, zero, one
@@ -44,6 +55,8 @@ and many items. Layouts break first on extreme content.
 logos or quotes. Use the project's data, or sample data plainly marked as sample.
 - **Design every supported theme together**, not one then the other.
 - **Design alternatives differ on one named question**, and the reply says what it is.
+- **Draw the flow map first when screens or back paths change**, and wait for the user's OK
+before the first edit. [`ui-flow-map.md`](ui-flow-map.md) says which changes count and how to draw it.
 
 ### Layout and space
 
@@ -159,6 +172,21 @@ secondary text. *Seen:* "artifact-hub-discovery" next to "One page hub — resul
 - **One icon family for controls**, stroke weight matched to the text beside it, outline by
 default. Real logos stay as they are; never emoji or Unicode glyphs as icons. Icons and
 markers in one row share one size and one center line with their text.
+- **Center an icon that stands alone on a button by its shape, not its box**, whatever the
+button's shape. Measure from the outermost points of the drawn shape, not from the SVG box:
+library icons are often already shifted inside it. Two cases, and the first one wins:
+  - A filled shape with a point (play, send, arrowhead) on a round or rounded button is centered
+    when the smallest circle around it sits on the button's center. Within 1 px, leave it;
+    otherwise move it until it does, even when its gaps to the edges already match.
+  - Any other icon, and a pointed one on a button with sharp corners, is centered when the gaps
+    from its outermost points to the button's edges match, left with right and top with bottom.
+    Within 1 px, leave it; otherwise move it until they do. Do not use the circle on open or
+    stroked shapes (chevron, arrow, search): it moves icons that are already centered.
+
+  In the first case, for our own SVG cropped tight to an equal-sided triangle pointing right:
+  `translate: calc((100% - 2 * var(--r)) / 6)`, where `--r` is the triangle's own corner radius
+  as drawn on screen: `0px` when sharp, never a bare `0`, which makes the browser drop the line.
+  A triangle pointing another way moves the same distance toward its point.
 - **Consistent surfaces:** borders for structure, soft shadows only for raised layers (per
 theme; dark uses lighter surfaces instead), one radius scale.
 
@@ -291,7 +319,8 @@ delivered screen itself. An app that will not start means blocked, not done.
 
 - **UI impact:** size each change by what a user sees, not by lines: how many screens show it,
   whether anything moves, whether what the user does changes. A shared component counts every
-  screen that shows it. When unsure, size one level up. The level sets the checks:
+  screen that shows it. When unsure, size one level up. The level sets the checks, and at every
+  level an edit to a UI file also runs the copy script (*Before you build*):
   - **none**: nothing a user sees changes (backend, tests, config, a refactor with the same
     output). No check; say in one line why.
   - **low**: a few words, one size or spacing fix, a small fix inside one component. The builder
@@ -313,13 +342,15 @@ delivered screen itself. An app that will not start means blocked, not done.
   screens with motion on and off.
 - **Who checks:** at noticeable and big the builder, or its parent when the builder has no
   nesting grant, has `ui-checker` (through `super-agent`) check each changed screen and each
-  screen sharing a changed component. Brief it with the URL, the
+  screen sharing a changed component. Brief it with the URL, the flow map when there is one, the
   clicks to each state, the languages, whether the dark theme follows the OS preference or has its
   own toggle, and a base build or URL when there is one. At noticeable and big, outside a
   workflow, the builder runs `scripts/check-ui.mjs` itself only to re-check a fix. It fixes every
-  new finding and pastes the checker's fenced `UI checker findings` block into its final report
-  word for word, even when it shortens everything else, then says what it did about each line. It
-  never drops, merges or rewords a line, old ones included. Inside a workflow the review round
+  new finding and pastes the checker's fenced `UI checker findings` block into its report to its
+  parent word for word, even when it shortens everything else, then says what it did about each
+  line. It never drops, merges or rewords a line, old ones included. The human-facing agent keeps
+  the block out of its reply to the user: one plain line on what was fixed and what is still open,
+  and the full list only when the user asks. Inside a workflow the review round
   runs these checks, as the [coding loop](../../workflow/references/coding-loop.md) says.
 - **Methods:** `scripts/check-ui.mjs` (`../scripts/` from this file) measures the matrix in
   headless Chromium after motion ends (see Motion timing) and prints one line per finding with
@@ -359,8 +390,8 @@ delivered screen itself. An app that will not start means blocked, not done.
 - **A human eye** still decides whether the hierarchy reads, the screen fits the task and
   brand, and the copy reads well in each language. At noticeable and big the human looks at the
   end: the builder's final report (inside a workflow, the slice's result gate) shows the changed
-  screens' screenshots, the last checker block whole and the skeptical reviewer's verdict and
-  findings, and asks the user to look.
+  screens' screenshots, the skeptical reviewer's verdict and findings, then one plain line on what
+  the checker found, what was fixed and what is still open, and asks the user to look.
 
 ## Set up once per project
 

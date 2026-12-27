@@ -1,0 +1,18 @@
+{
+  "prompt": "Use the Read tool to read every note in the `reading-task` folder and list each file name with its marker word.",
+  "fixture": "reading-task",
+  "expect": {
+    "contains": [
+      "AMBER-7",
+      "BIRCH-14",
+      "COBALT-21",
+      "DUNE-28",
+      "EMBER-35",
+      "FJORD-42",
+      "GARNET-49",
+      "HERON-56",
+      "INDIGO-63",
+      "JUNIPER-70"
+    ]
+  }
+}

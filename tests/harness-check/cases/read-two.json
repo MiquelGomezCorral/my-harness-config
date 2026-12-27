@@ -1,0 +1,9 @@
+{
+  "prompt": "Use the Read tool to read `reading-task/note-01.txt` and `reading-task/note-02.txt` and give their two marker words.",
+  "fixture": "reading-task",
+  "expect": {
+    "contains": ["AMBER-7", "BIRCH-14"],
+    "files_read": {"min": 2},
+    "denial": false
+  }
+}

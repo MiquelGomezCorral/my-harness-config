@@ -18,9 +18,9 @@ Node.js adapters, shared by Codex, Claude Code, Pi, and AGY.
 - `config/` also owns roles, commands, the MCP inventory, policy, and adapters.
 - `config/AGENTS.md` is the policy every bootstrap installs; `config/claude-policy.md` is the one
   Claude-only add-on, which `bootstrap_claude.sh` appends to `CLAUDE.md` inside the same managed block.
-- `.agents/` is tracked, historical repository context. New plans and private notes live
-  in `agent-memory/` under the Git common directory (see `AGENTS.md`); `.agents/plans/`
-  keeps old execution plans as history only.
+- `.agents/` is tracked, historical repository context. Plans, artifacts and run state live
+  in `agent-memory/` under the Git common directory (see `AGENTS.md`); notes live in shared
+  memory. `.agents/plans/` keeps old execution plans as history only.
 - `config/skills/workflow/` owns the opt-in, reusable planning-to-PR stage contract and
   scenario definitions; `config/skills/workflow-progress/` owns the current progress CLI.
   Existing stage skills keep their standalone behavior and receive explicit workflow
@@ -50,8 +50,7 @@ and host evidence.
 
 `bootstrap_codex.sh` checks (`--check`) and installs the Codex configuration; the Claude, Pi,
 and AGY bootstraps do the same for their harnesses. All share one skill source,
-`config/skills`. The explicit Vault adapter is
-`config/plugins/vault-context/bin/search.mjs`. Ponytail is not installed; its rules are
+`config/skills`. Ponytail is not installed; its rules are
 copied into `code-quality` and `review`. `config/codex-hooks.json` holds only the
 command-dispatcher hook, merged into `~/.codex/hooks.json` by `merge-hooks`.
 `$workflow` is the single opt-in planning-to-delivery entry point; `$code`,

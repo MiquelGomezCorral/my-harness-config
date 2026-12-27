@@ -68,11 +68,10 @@ Skip a step that is already done; update one that is stale.
    not document one of these, propose it in the questions and write it after the answer.
    The proposed worktree model: independent workers each get their own worktree and
    branch, and the main agent combines their work.
-4. **Private memory.** Run the `agents-memory` bootstrap: `agent-memory/` in the Git common
-   directory, never in the worktree.
+4. **Shared memory.** Follow the global memory policy and load `agents-memory`.
 5. **Code quality.** Compare the repository's languages with the references listed in the
-   `code-quality` skill. Under `## Code quality` in private `agent-memory/conventions.md`,
-   record which references apply and which languages have none. The check commands go only
+   `code-quality` skill. Record which references apply and which languages have none in a
+   project note in shared memory. The check commands go only
    in `AGENTS.md` `## Commands`. Propose missing checks (linter, formatter, test runner,
    pre-commit) and add them only after approval.
 6. **Decision records.** Load `decision-records`. Running init approves initializing a

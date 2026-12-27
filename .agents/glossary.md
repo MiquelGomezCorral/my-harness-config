@@ -4,8 +4,8 @@
 
 - Managed path: a destination replaced by a repository-owned symlink.
 - Agent home: shared skills installed under `~/.agents/skills`.
-- Explicit Vault search: a user-requested invocation of the Vault adapter, never automatic
-  prompt injection.
+- Shared memory: the one private Git-versioned note store at `AGENT_MEMORY_HOME`, outside
+  repositories; the global policy owns its rules.
 - Runtime state: authentication, session, database, log, cache, and memory data kept
   outside Git.
 - Wrapper: a proven active orchestration runtime that owns worker launch and lifecycle.
