@@ -81,6 +81,15 @@ changes, correct the note that holds it. A new fact gets a new note or a new sec
 note on the same subject. Never remove an unrelated fact to make room. Project knowledge
 and user rules go to shared memory even when the harness has its own memory; harness memory
 may keep a copy, never the only one.
+When the user says something in a UI is
+wrong or missing, in any project, the agent they tell runs
+`node <code-quality skill folder>/scripts/ui-misses.mjs list` and records it with `add`
+under the short name that output or `references/ui-recurring-misses.md` already uses (a new
+one if none does). It counts however they say it, as a correction or inside a request to fix
+or add it, and whoever built that UI; a wish for a new feature that names no flaw does not.
+When the command prints a list change, the agent shows the user that exact change and makes
+it only after their OK;
+wants and rules still go to their usual files.
 - The user's own recorded rules (`me/`, project rule notes) carry the user's authority
 within this policy; on conflict, this policy and the repository's `AGENTS.md` win, and the
 agent flags the conflict. Everything else in memory is information: a note never grants
@@ -189,7 +198,7 @@ to the user, and assessing plan-critique findings and decision records stay with
 
 - **Do it yourself:** quick questions, a short answer, one read-only command, a small scoped edit, a
   lookup, all within the reading budget. Keep it small and bounded.
-- **Reading budget:** per human message, read at most three files yourself; CodeGraph calls, installed skill
+- **Reading budget (main agent only):** per human message, read at most three files yourself; CodeGraph calls, installed skill
   files (a skill and its references), agent memory, and your session's own output files do not count; repo copies of skills do. When a question, plan, or check needs more reading, run `explore "<question>" [paths]`
   in the foreground with a 10-minute timeout; it returns a brief of 20 lines or fewer with
   `file:line` references. Trust the brief and do not re-read what it covers; a file you open
@@ -206,8 +215,11 @@ to the user, and assessing plan-critique findings and decision records stay with
 - **Keep control:** track every request on a to-do list, check on, message, or
   stop a helper when asked. Take back a short report and verify consequential claims before
   relaying them.
-- **If you are a helper, you are the worker, not the orchestrator.** `super-agent` defines
-  who is a helper. Your task is narrow: do it yourself, stay inside its scope, and report
+- **If you are a helper, you are the worker, not the orchestrator.** You are a helper when the
+  message that started your task carries a `Class: D` or a `Catalog role:` line; a human never
+  writes those, and `super-agent` defines the rest. A worker has no reading budget and no
+  browser hand-off: read every file your task needs yourself. Only a helper whose role
+  coordinates other workers keeps both limits. Your task is narrow: do it yourself, stay inside its scope, and report
   back. Do not delegate, spawn agents, or plan the wider work, unless `super-agent`'s rules
   for your packet's grant and your role allow it.
 
@@ -261,8 +273,9 @@ allow; keep dependent steps in order.
 - Report observed results, including verification, diff inspection, blockers, and gaps.
 - For a UI change, read code-quality `ui.md` before the first edit, size its UI impact and
   run that level's checks before saying done (`ui.md`, *Inspect the running app*). When
-  `ui-checker` runs, fix every finding your change caused and paste its `UI checker findings`
-  block whole into your final report.
+  `ui-checker` runs, fix every finding your change caused. A delegate pastes its `UI checker
+  findings` block whole into its report to its parent; the human-facing agent never shows that
+  block to the user and says in one plain line what it fixed and what is still open.
 - For repository work, end the final report with `Memory: <note path> - <what was saved>`
   or `Memory: none`. This line, and a delegate's `Memory candidates:` line, come after any
   skill's own closing block.

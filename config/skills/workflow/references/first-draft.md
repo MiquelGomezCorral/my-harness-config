@@ -4,9 +4,10 @@ Use this phase only inside an approved complete workflow. Gather the problem, ca
 current behavior, desired outcome, examples, constraints, exclusions, available evidence,
 and validation method before proposing implementation details.
 
-This phase runs the first two [mandatory planning steps](planning.md#run-the-mandatory-steps):
-`grill-me` on the request before any solution plus the investigation (codebase mapping,
-research, the independent proposal, artifacts), then "How and who live validates it?".
+This phase runs the [planning steps](planning.md#run-the-planning-steps) that apply:
+`grill-me` on the request before any solution, the investigation (codebase mapping,
+research, the independent proposal when the design is open or crosses a boundary, artifacts),
+then "How and who live validates it?".
 During the investigation, a qualifying wave also runs the
 [probes](planning.md#probe-unproven-assumptions).
 
@@ -20,12 +21,14 @@ Offer a diagram with the first candidate when it clarifies a real flow, boundary
 or decision. Follow [the diagram guide](diagrams.md); keep the task in prose when a visual
 adds no useful information.
 
-Before the plan, present what discovery found on one discovery page (gate 1). It opens with a
-Requirements section, before any summary or stats section, built from the grill-me answers: each requirement with its ID (`R1`, `R2`,
-...), its text, and the grill-me answer that set it. Discovery sets the IDs. The page then covers
-codebase findings, external research with sources, the independent proposal, options, and the
-open questions as a `decisions` block. The `agent-artifacts` rule that keeps small results in chat does
-not apply here; every workflow gets this page.
+Before the plan, when there is something to decide, present what discovery found on one
+discovery page (gate 1). It opens with a Requirements section, before any summary or stats
+section, built from the grill-me answers, or from the request when `grill-me` was skipped:
+each requirement with its ID (`R1`, `R2`, ...), its text, and the words that set it.
+Discovery sets the IDs. The page then covers codebase findings, external
+research with sources, the independent proposal, options, and the open questions as a
+`decisions` block. The `agent-artifacts` rule that keeps small results in chat does not apply
+here.
 
 Validation means the real thing, not a unit test. Establish early how the changed behavior
 will be exercised live end to end: the flow, what to observe, how to judge it, and who

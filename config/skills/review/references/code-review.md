@@ -44,7 +44,9 @@ Findings are more valuable than commentary. False positives are worse than silen
    suggestions; some software counts every millisecond.
 7. **Lean:** code that should not exist or should be smaller.
    - delete: dead code, unused options, speculative features
-   - reuse: the repo already has this helper (name the path)
+   - reuse: the repo already has this helper (name the path); for UI, search for a second
+     component that draws the same thing, then run
+     [ui-copies.mjs](../../code-quality/scripts/ui-copies.mjs).
    - stdlib / native: a standard library, the platform, or a maintained library already does
      it (hand-rolled known algorithms included); a new dependency for a few lines (about 20 or fewer)
    - yagni: abstraction with one implementation, config nobody sets

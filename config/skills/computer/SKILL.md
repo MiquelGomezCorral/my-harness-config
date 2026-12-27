@@ -24,7 +24,7 @@ Project dependencies and conventions belong to the repository, not this skill.
 Before any click, drag, typing, shortcut, scroll, or screenshot on this machine, read
 `references/desktop-control.md`. On GNOME Wayland, Orca's coordinate input silently does
 nothing; the reference holds the commands that work (`scripts/wl-input.py`, accessibility
-element clicks, `gnome-screenshot`). Prefer a shell, file, or HTTP path when one exists.
+element clicks, `scripts/wl-screenshot.py`). Prefer a shell, file, or HTTP path when one exists.
 
 
 # Possible computers known
@@ -33,7 +33,7 @@ Stored specs are history. Live commands (`lscpu`, `free`, `lsblk`, `df`, `system
 this list; use it only to know which machine you are on.
 
 ### TurbotowerLNX
-- **OS**: Linux, Ubuntu 24.04 LTS
+- **OS**: Linux, Ubuntu 26.04 LTS
 - **CPU:** [AMD Ryzen 9 9900X 4.4/5.6GHz](https://www.pccomponentes.com/procesador-amd-ryzen-9-9900x-44-56ghz)
 - **Disipador:** [MSI MAG CORELIQUID A13 360 ARGB Kit Refrigeración Líquida 360mm Negro](https://www.pccomponentes.com/msi-mag-coreliquid-a13-360-argb-kit-refrigeracion-liquida-360mm-negro)
 - **Placa Base:** [ASUS TUF GAMING B850M-PLUS WIFI](https://www.pccomponentes.com/placa-base-asus-tuf-gaming-b850m-plus-wifi)

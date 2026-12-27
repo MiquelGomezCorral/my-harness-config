@@ -42,6 +42,11 @@ Post-implementation quality gates expose unnecessary production and test complex
   reminds the agent once, by blocking its stop, when it changed UI files and has not run the checker or
   `check-ui.mjs` since; a quick look at the app does not count. The hook checks only that this happened, not
   what the checker found.
+- UI changes run a copy check by default, unlike the opt-in external tools above: `ui-copies.mjs` in
+  `code-quality` lists the copies that touch the changed UI files, new ones apart from old ones. It wraps a
+  pinned `jscpd` fetched through `npx` and needs no setup, credential or project file. Its output is evidence
+  the agent verifies, and the reviewer also searches by hand, because the detector misses copies that were
+  reworded. When it cannot run it says why and the work continues.
 
 ## Protected invariants
 
@@ -54,8 +59,8 @@ Post-implementation quality gates expose unnecessary production and test complex
 - OCR cannot replace the native review verdict or inspect unrelated workspace changes.
 - OCR provider credentials, sessions, and runtime state are never stored in this repository.
 - Before/after repository status must expose unexpected mutation.
-- `ui.md` is the one owner of UI rules; other files point at it. The UI reminder never blocks the same
-  stop twice.
+- `ui.md` is the entry point for UI rules: it owns them or points at the reference that does; other files
+  point at it. The UI reminder never blocks the same stop twice.
 - Workflow corrections preserve approved behavior and scope, including meaningful tests;
   non-blocking simplifications are eligible only after their evidence is verified.
 
@@ -78,8 +83,14 @@ Separating diagnosis from correction lets the user choose which simplifications 
   [UI checker role](../../../config/agents/ui-checker.toml) and the Claude
   [UI reminder hook](../../../config/bin/ui-open-reminder.py). Review-only: whether the agent checked the
   app well is measured by live builder runs, not by the hook.
+- UI copies: the [copy check](../../../config/skills/code-quality/scripts/ui-copies.mjs). Review-only: whether
+  the agent ran it and merged what it found is measured by live builder runs.
 
 ## History
+
+- 2026-12-24: UI changes run a copy check by default (`ui-copies.mjs`), because the same thing built in two
+  forms was the largest group among the user's UI corrections, and a detector that waits to be asked
+  for was never run.
 
 - 2026-11-09: UI checks scale with a UI impact level the agents pick, and inside a workflow the review round
   runs them. A checker-and-fix loop fixed every measurable planted defect after its first round but never

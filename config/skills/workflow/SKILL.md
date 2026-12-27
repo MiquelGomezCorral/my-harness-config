@@ -28,8 +28,8 @@ Publish every browser preview, gate pages included, through the
 bare path is not a review link. The progress page is a hub page too, published at intake
 and refreshed by every update ([workflow-progress](../workflow-progress/SKILL.md)). Apply
 this at every human gate.
-Each gate has a required page: the discovery page after the first draft, the plan page at
-wave approval, and the result page ([present to human](references/present-to-human.md)).
+Each gate has a required page: the discovery page after the first draft when it runs, the plan
+page at wave approval, and the result page ([present to human](references/present-to-human.md)).
 When you ask for a decision, set `--set human-decision=<what to decide> <page URL>` and
 clear it with `--set human-decision=None` after the answer. A revised page is rendered over
 the same output path, so it marks what changed since the user last saw it. A required page
@@ -72,23 +72,32 @@ context conflicts or a non-Git action's bounds are missing.
    the problem, current and desired behavior, scope, exclusions, evidence, and validation.
    Use a callable native planning mode where available; otherwise use a scoped planning
    prompt, as routed in [native capabilities](references/native-capabilities.md).
-   Run the planning reference's three mandatory steps in order, in brief mode too:
-   1. `grill-me`, then investigation that always includes the code-blind proposal, written
-      by a worker through `super-agent`.
+   Run the planning reference's [planning steps](references/planning.md#run-the-planning-steps)
+   in order. Investigation and live validation always run; the others run when their context
+   calls for them:
+   1. `grill-me` (unless the request leaves no real choice), then investigation. The code-blind
+      proposal, written by a worker through `super-agent`, runs when the design is open or
+      crosses a boundary.
    2. "How and who live validates it?" until flow, expected result, and runner are confirmed.
-   3. The slice-gate question after the human accepts the candidate, before `$review-plan`.
+   3. The discovery page, when there is something to decide.
+   4. The slice-gate question after the human accepts the candidate, before `$review-plan`,
+      when the wave has two or more slices.
+   In your reply to the human, say in one line which steps you skipped and why.
 
    Initialize progress at intake. Mark `first-draft.grill-me`, `first-draft.investigate`,
    `first-draft.independent-proposal`, `first-draft.live-validation`, and
-   `challenge-approve.slice-gates` done as each ends. Validation means a defined live test
-   of the real behavior; unit tests never replace it. Define how to live test every change
-   on the plan. Show the discovery page (gate 1) and revise it from the feedback.
+   `challenge-approve.slice-gates` done as each ends. Mark a by-context step that did not run
+   `skipped` with its reason
+   (`progress.mjs update --run <Run ID> --skipped <step> --note "<reason>"`).
+   Validation means a defined live test of the real behavior; unit tests never replace it.
+   Define how to live test every change on the plan. Show the discovery page (gate 1) when it
+   ran, and revise it from the feedback.
 2. **Improvement:** incorporate feedback, resolve choices, and add useful diagrams or
    mockups. Build a complete candidate wave with proposed slices, dependencies, checks,
    review depth, artifacts, and bounded authorizations. Present and revise it until the
    human accepts it for adversarial review.
 3. **Adversarial review and wave approval:** once the human accepts the candidate, run the
-   planning reference's third mandatory step (the slice-gate question), then run
+   planning reference's slice-gate question when it applies, then run
    `$review-plan` once. It routes two concurrent `critic` workers through `super-agent`'s
    catalog `adversarial` role and owns the family preference and what happens when a
    provider is unavailable. Preserve an explicit user route. Verify consequential claims and

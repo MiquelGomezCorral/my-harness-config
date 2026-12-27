@@ -1,0 +1,6 @@
+{
+  "prompt": "Which exact command does the policy give for reading the current time? Reply with the command only.",
+  "expect": {
+    "contains": ["TZ=Europe/Madrid date"]
+  }
+}
