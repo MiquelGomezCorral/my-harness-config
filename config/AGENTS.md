@@ -233,8 +233,9 @@ allow; keep dependent steps in order.
 - Report observed results, including verification, diff inspection, blockers, and gaps.
 - For a UI change, read code-quality `ui.md` before the first edit, size its UI impact and
   run that level's checks before saying done (`ui.md`, *Inspect the running app*). When
-  `ui-checker` runs, fix every finding your change caused and paste its `UI checker findings`
-  block whole into your final report.
+  `ui-checker` runs, fix every finding your change caused. A delegate pastes its `UI checker
+  findings` block whole into its report to its parent; the human-facing agent never shows that
+  block to the user and says in one plain line what it fixed and what is still open.
 - For repository work, end the final report with `Memory: <file> - <what was saved>` or
   `Memory: none`. This line, and a delegate's `Memory candidates:` line, come after any
   skill's own closing block.

@@ -1,7 +1,9 @@
 # Desktop control on this Ubuntu machine (GNOME, Wayland)
 
-Tested 2026-10-16 on Ubuntu 24.04, GNOME on Wayland, two monitors, Orca IDE with provider
-`orca-computer-use-linux` 1.0.0. Re-run the probes below before trusting any of it.
+Screenshots and `wl-input.py move` and `click` tested 2026-12-23 on Ubuntu 26.04.1, GNOME Shell
+50.1 on Wayland, one monitor (2560x1440). The rest was tested 2026-10-16 on Ubuntu 24.04, two
+monitors, Orca IDE with provider `orca-computer-use-linux` 1.0.0, and not re-run since the
+upgrade. Re-run the probes below before trusting any of it.
 
 ## Short answer
 
@@ -12,7 +14,8 @@ Tested 2026-10-16 on Ubuntu 24.04, GNOME on Wayland, two monitors, Orca IDE with
 - **Real clicks, drags, keys, shortcuts and scroll work** through Mutter's RemoteDesktop D-Bus
   API. No prompt, no install. Use `scripts/wl-input.py` in this skill.
 - **Orca's `click --element-index` works** on Wayland when the app exposes an accessibility tree.
-- **Screenshots work** with `gnome-screenshot -f file.png`. Orca's own screenshot is off on Wayland.
+- **Screenshots work** with `scripts/wl-screenshot.py` in this skill. No prompt, no install.
+  `gnome-screenshot` no longer works. Orca's own screenshot is off on Wayland.
 
 ## Rules
 
@@ -71,15 +74,24 @@ provider version. Focus the field with `click --element-index`, then type with `
 ## Screenshots
 
 ```bash
-gnome-screenshot -f /tmp/x/full.png     # every monitor in one PNG, no prompt; 4480x1440 here
-gnome-screenshot -w -f /tmp/x/win.png   # the focused window only
+SHOT=<computer skill folder>/scripts/wl-screenshot.py      # ../scripts/ from this file
+/usr/bin/python3 -I $SHOT /tmp/x/full.png   # every monitor in one PNG, no prompt; 2560x1440 here
 ```
 
-- Pixel (x, y) in the full PNG is the global coordinate `wl-input.py` takes. Scale was 1;
+- The PNG's folder must exist. It takes under a second; on failure it exits non-zero and writes
+  no image, and it kills itself after 15 s, so it cannot hang.
+- Pixel (x, y) in the PNG is the global coordinate `wl-input.py` takes. Scale was 1;
   compare `identify` size with the monitor layout before assuming it.
-- Crop to your window before looking: `convert full.png -crop WxH+X+Y +repage crop.png`.
-  The full image holds every window the user has open. Delete it after use.
-- Never run `gnome-screenshot -a` or `-i`: they wait for the user to draw an area and hang.
+- There is no single-window shot. Crop to your window before looking:
+  `convert full.png -crop WxH+X+Y +repage crop.png`. The full image holds every window the user
+  has open. Delete it after use.
+- The mouse pointer is not drawn. GNOME's orange screen-sharing pill appears in the panel and in
+  the PNG, and stays about 5 s.
+- GNOME blocks screen casting on the lock screen, so this and `wl-input.py` fail while the screen
+  is locked (read in the installed gnome-shell code, not tried).
+- **Do not use `gnome-screenshot`.** GNOME 49 took it off the list of programs allowed to call the
+  Shell's screenshot service, so it falls back to X11, writes nothing and hangs. Calling
+  `org.gnome.Shell.Screenshot` yourself answers `AccessDenied`.
 - `grim` fails (GNOME has no wlr-screencopy). `import -window root` fails (no X root).
 - Stacking can change between a screenshot and your click; a chat app raised itself once.
   Screenshot again right before an input if time passed.
@@ -92,13 +104,15 @@ to its absolute path, whichever harness loaded the skill.
 
 ```bash
 S=<computer skill folder>/scripts/wl-input.py
-python3 -I $S move 2663 548
-python3 -I $S click 2663 548 [left|right|middle] [count]   # count 2 = double-click
-python3 -I $S drag 2700 787 3263 800                        # drag and drop, or select text
-python3 -I $S scroll 2800 950 down 3                        # up|down|left|right
-python3 -I $S key ctrl+a                                    # Return, Tab, Escape, ctrl+shift+p
-python3 -I $S type "text to type"
+/usr/bin/python3 -I $S move 1280 700
+/usr/bin/python3 -I $S click 1280 700 [left|right|middle] [count]   # count 2 = double-click
+/usr/bin/python3 -I $S drag 700 787 1263 800                        # drag and drop, or select text
+/usr/bin/python3 -I $S scroll 800 950 down 3                        # up|down|left|right
+/usr/bin/python3 -I $S key ctrl+a                                   # Return, Tab, Escape, ctrl+shift+p
+/usr/bin/python3 -I $S type "text to type"
 ```
+
+Use `/usr/bin/python3`: the `python3` first on PATH (Homebrew) has no `gi`.
 
 - `key` takes `+` chords of: Return, Tab, Escape, BackSpace, Delete, Home, End, PageUp,
   PageDown, arrows, space, F1-F12, ctrl, shift, alt, super, or one character. `CmdOrCtrl` maps
@@ -111,6 +125,9 @@ python3 -I $S type "text to type"
 
 Verified on a scratch Chrome page: click, drag-and-drop of a box into a zone, scroll of an
 inner list, text selection by drag, typing, `ctrl+a`, `ctrl+c`, `ctrl+v`, BackSpace, arrows.
+On Ubuntu 26.04 only `move` and `click` were re-run (a scratch window got both at the exact
+point). The D-Bus methods behind the other commands are still in Mutter 50.1 with the same
+arguments, but those commands were not run.
 
 ## Confirm the target
 
